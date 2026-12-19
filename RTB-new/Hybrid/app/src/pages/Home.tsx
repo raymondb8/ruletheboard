@@ -27,7 +27,7 @@ const live = currentStats();
 
 const stats = [
   { prefix: '', value: live.lessonHours, suffix: '', label: 'Lesson Hours', icon: IoSchoolOutline, color: 'text-accent-teal' },
-  { prefix: '', value: live.puzzles, suffix: '', label: 'Puzzles Completed', icon: IoRibbonOutline, color: 'text-accent-orange' },
+  { prefix: '', value: live.puzzles, suffix: '', label: 'Puzzles Solved', icon: IoRibbonOutline, color: 'text-accent-orange' },
   { prefix: '', value: scholarsServed, suffix: '+', label: 'Scholars Served', icon: IoPeopleOutline, color: 'text-accent-blue' },
   { prefix: '', value: live.games, suffix: '', label: 'Games Played', icon: IoHeartOutline, color: 'text-accent-green' },
 ];

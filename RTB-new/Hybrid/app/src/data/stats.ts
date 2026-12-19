@@ -39,14 +39,16 @@ export interface MonthlyTotals {
 /**
  * Exact team totals per month, oldest first, copied from the spreadsheet.
  * Aug includes puzzles done before Rule the Board, as noted in the sheet.
- * TODO(RTB): confirm the board wants this year's sheet totals on their own,
- * without last year's 2025-26 Impact Report figures (7,492 puzzles and 936
- * games) added on top. To add them, append one entry here with
- * month: '2026-07' and those two numbers.
+ * The '2026-07' entry is all of 2025-26 in one line (the Impact Report's
+ * 7,492 puzzles and 936 games), so the totals cover both years. It sits first,
+ * so it never becomes the "latest month" the weekly estimate is based on.
  */
 const MONTHLY: MonthlyTotals[] = [
+  { month: '2026-07', puzzles: 7492, games: 936 },
   { month: '2026-08', puzzles: 621, games: 197 },
   { month: '2026-09', puzzles: 1267, games: 292 },
+  { month: '2026-10', puzzles: 1025, games: 298 },
+  { month: '2026-11', puzzles: 861, games: 282 },
 ];
 
 /** Weeks in a month for the sheet's own "Average (Week)" row. */
