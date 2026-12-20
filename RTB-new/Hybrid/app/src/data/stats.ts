@@ -54,6 +54,14 @@ const MONTHLY: MonthlyTotals[] = [
 /** Weeks in a month for the sheet's own "Average (Week)" row. */
 const WEEKS_PER_MONTH = 4;
 
+/**
+ * Hand-set weekly puzzle rate, used instead of "latest month ÷ 4" only while
+ * `month` is still the latest entry. 235.875 is this year's average week so
+ * far (3,774 puzzles Aug-Nov ÷ 16 weeks), set by the team. Adding the next
+ * month to MONTHLY switches this off automatically.
+ */
+const PUZZLE_RATE_OVERRIDE = { month: '2026-11', perWeek: 235.875 };
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MS_PER_WEEK = 7 * MS_PER_DAY;
 
@@ -94,7 +102,11 @@ export function currentStats(now: Date = new Date()): CurrentStats {
       LESSON_HOURS.base +
       LESSON_HOURS.perWeek * wholeWeeks(Date.parse(`${LESSON_HOURS.asOf}T00:00:00Z`), now),
     games: sum('games') + Math.round(latest.games / WEEKS_PER_MONTH) * weeks,
-    puzzles: sum('puzzles') + Math.round(latest.puzzles / WEEKS_PER_MONTH) * weeks,
+    puzzles:
+      sum('puzzles') +
+      (PUZZLE_RATE_OVERRIDE.month === latest.month
+        ? Math.round(PUZZLE_RATE_OVERRIDE.perWeek * weeks)
+        : Math.round(latest.puzzles / WEEKS_PER_MONTH) * weeks),
   };
 }
 
