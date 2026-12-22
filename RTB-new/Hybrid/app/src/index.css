@@ -240,3 +240,42 @@ body {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Links page (/links, the Instagram bio link). Brand blue with soft rays from
+   behind the logo, and the logo's white glow. Used nowhere else.
+   --------------------------------------------------------------------------- */
+.links-sky {
+  background:
+    repeating-conic-gradient(
+      from 9deg at 50% 78px,
+      rgba(255, 255, 255, 0.07) 0deg 11.8deg,
+      transparent 12deg 29.8deg,
+      rgba(255, 255, 255, 0.07) 30deg
+    ),
+    #2575bb;
+}
+.links-glow {
+  position: absolute;
+  left: -5.9%;
+  top: -13.8%;
+  width: 111.8%;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+.links-glow-wide {
+  filter: blur(34px);
+  opacity: 0.6;
+}
+.links-glow-near {
+  filter: blur(16px);
+  opacity: 0.9;
+}
+/* The two networks' own logo colors, not ours. */
+.links-instagram {
+  background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+}
+.links-linkedin {
+  background: #0a66c2;
+}

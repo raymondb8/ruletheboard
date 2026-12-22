@@ -1,5 +1,5 @@
-import { lazy } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Routes, Route, Outlet } from 'react-router-dom';
 import Layout from './components/Layout';
 import ErrorBoundary from './components/ErrorBoundary';
 import Home from './pages/Home';
@@ -19,6 +19,7 @@ const Trainers = lazy(() => import('./pages/Trainers'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const LegalPending = lazy(() => import('./pages/LegalPending'));
 const TournamentGuide = lazy(() => import('./pages/TournamentGuide'));
+const Links = lazy(() => import('./pages/Links'));
 
 function App() {
   return (
@@ -41,6 +42,10 @@ function App() {
               catch-all rewrite — see vercel.json and the README). It also
               catches bad links followed client-side. */}
           <Route path="*" element={<NotFound />} />
+        </Route>
+        {/* The Instagram link-in-bio page. Outside Layout: no nav, no footer. */}
+        <Route element={<Suspense fallback={null}><Outlet /></Suspense>}>
+          <Route path="links" element={<Links />} />
         </Route>
       </Routes>
     </ErrorBoundary>

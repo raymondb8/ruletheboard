@@ -64,6 +64,13 @@
       "noindex": true
     },
     {
+      "path": "/links",
+      "title": "Our Links",
+      "description": "Apply for the chess scholarship, donate, read our tournament guide, or find Rule the Board on Instagram. All of our links are on this page.",
+      "breadcrumb": "Links",
+      "noindex": true
+    },
+    {
       "path": "/404",
       "title": "Page Not Found",
       "description": "That page isn't on the board. Head back to the homepage, or use the menu to find the scholarship, our programs, and the tournament guide.",

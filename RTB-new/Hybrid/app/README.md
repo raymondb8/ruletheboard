@@ -139,3 +139,16 @@ If you are developing a production application, we recommend enabling type-aware
 ```
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+
+## Links page (`/links`)
+
+The link for the Instagram bio. It's a separate page with no nav or footer, and nothing
+else on the site links to it. Buttons, order, and wording are in the `links` list in
+[`src/pages/Links.tsx`](src/pages/Links.tsx). It is `noindex`, so it stays out of search
+and the sitemap. The background art and logo in `src/assets/links/` come from the approved
+social post kit; the logo is never recolored, boxed, or outlined.
+
+Say "students" on this page, never "scholars". Only add a button for a link that works.
+
+Apply opens a prefilled email because the form on `/scholars` does not send anywhere yet
+(neither do the trainer and contact forms). Point it back at `/scholars` once that works.
