@@ -8,7 +8,7 @@ import queen from '../assets/nav/queen.webp';
 import knight from '../assets/nav/knight.webp';
 import rook from '../assets/nav/rook.webp';
 import bishop from '../assets/nav/bishop.webp';
-import pawn from '../assets/nav/pawn-big.webp';
+import pawn from '../assets/nav/plain.webp';
 import PdfPreviewModal from '../components/PdfPreviewModal';
 import Img from '../components/Img';
 import { images, type ImageName } from '../assets/images';
@@ -36,35 +36,33 @@ export default function About() {
         <p className="row"><Link className="btn" to="/programs">See our programs</Link></p>
       </PageTop>
       <div className="page t-green">
-        <section aria-labelledby="our-story-heading" className="wrap duo">
+        <section aria-label="Who can join" className="wrap duo">
           <div>
-            <h2 id="our-story-heading">Who we’re here for</h2>
-            <h3 className="mid">Grades K-12 eligible</h3>
+            <h2>Grades K-12 Eligible</h2>
             <p className="text">Open to students in kindergarten through 12th grade.</p>
-            <h3 className="mid">Need-based eligibility</h3>
+            <h2 className="next">Need-Based Eligibility</h2>
             <p className="text">For students from underserved communities. Title I schools, free or reduced lunch, and families receiving public assistance all qualify.</p>
           </div>
           <div className="shot">
             <Img image={images['about-community']} sizes="(min-width: 768px) 50vw, 100vw" alt="Checkmate Your Summer students playing chess together in the Odyssey classroom." loading="eager" fetchPriority="high" />
-            <p className="badge"><b>2025-26</b>Our first year</p>
+            <p className="badge"><b>2025-26</b>Our First Year</p>
           </div>
         </section>
 
         <section id="our-team" aria-labelledby="our-team-heading" className="wrap">
-          <Behind piece="knight" at="left mid-low" />
           <div className="head">
-            <h2 id="our-team-heading">Our team</h2>
+            <h2 id="our-team-heading">Our Team</h2>
             <p className="text">Our nine-person team of directors and coaches runs every part of Rule the Board, from curriculum to tournaments to outreach.</p>
           </div>
           <Img image={images['about-team']} sizes="100vw" className="group" alt="Seven members of the Rule the Board team standing together on a black and white checkered floor." />
           {teamRows.map((row, i) => (
-            <ul key={i} className="people">
+            <ul key={i} className={`people p${row.length}`}>
               {row.map((m) => (
                 <li key={m.name}>
                   {/* the name is right below, so the portrait takes an empty alt */}
-                  <div className={m.founder ? 'face founder' : 'face'}>{m.photo && <Img image={images[m.photo]} sizes="(min-width: 768px) 260px, 45vw" alt="" />}{m.founder && <i style={{ backgroundImage: `url(${king})` }} />}</div>
+                  {m.photo && <img src={portraits[`../assets/team/${m.photo.slice(5)}.webp`]} alt="" className={m.founder ? 'ringed' : undefined} srcSet={`${portraits[`../assets/team/${m.photo.slice(5)}.webp`]} 480w`} sizes="260px" width={480} height={480} loading="lazy" decoding="async" />}
                   <h3>{m.name}</h3>
-                  <p>{m.founder && 'Founder, '}{m.role}</p>
+                  <p>{m.founder && <b>Founder</b>}{m.role}</p>
                 </li>
               ))}
             </ul>
@@ -78,7 +76,7 @@ export default function About() {
         <section id="our-values" aria-labelledby="our-values-heading" className="flood">
           <Behind piece="bishop" at="left low" /><Behind piece="rook" at="right top" />
           <div className="head">
-            <h2 id="our-values-heading">Our values</h2>
+            <h2 id="our-values-heading">Our Values</h2>
             <p className="text">The King is Rule the Board itself. The five pieces around it are what we hold ourselves to: excellence, resilience, integrity, passion, and service.</p>
           </div>
           <ValuesWeb />
@@ -89,13 +87,16 @@ export default function About() {
           <button type="button" onClick={() => setShowReport(true)} aria-label="View the 2025-26 Impact Report"><Img image={images['impact-report-cover']} sizes="360px" alt="" /></button>
           <div>
             <h2 id="impact-report-heading">2025-2026 Impact Report</h2>
-            <p className="row"><button type="button" onClick={() => setShowReport(true)} className="btn">View report</button></p>
+            <p className="row"><button type="button" onClick={() => setShowReport(true)} className="btn">View Report</button></p>
           </div>
         </section>
       </div>
     </div>
   );
 }
+
+// cropped by tools/portraits.mjs
+const portraits = import.meta.glob<string>('../assets/team/*.webp', { eager: true, import: 'default' });
 
 const KING = {
   piece: 'King',

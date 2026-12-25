@@ -16,7 +16,7 @@ export default function ScrollToTop() {
       const loading = first.current;
       const go = () => {
         const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: loading ? 'instant' : 'smooth' });
+        if (el) el.scrollIntoView({ behavior: loading || 'travel' in document.documentElement.dataset ? 'instant' : 'smooth' });
         else window.scrollTo(0, 0);
       };
       const raf = requestAnimationFrame(go);

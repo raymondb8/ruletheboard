@@ -54,12 +54,22 @@ const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 /* Givebutter's form can't be restyled, so choosing happens here and the choice is handed over. Card details only
    ever go into Givebutter's own form. */
 function Give() {
-  const [monthly, setMonthly] = useState(false), [pick, setPick] = useState(50), [other, setOther] = useState(''), [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const amount = other ? Number(other) : pick;
+  const [monthly, setMonthly] = useState(false), [amount, setAmount] = useState(50), [open, setOpen] = useState(false);
+  const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
+  const box = useRef<HTMLDivElement>(null), grid = useRef<HTMLFieldSetElement>(null);
+  const list = AMOUNTS[monthly ? 'monthly' : 'once'], every = monthly ? ' a month' : '';
   useEffect(() => { if (open) box.current?.focus({ preventScroll: true }); }, [open]);
+  // the pawn stands on the amount you picked, like it does in the menu, and steps off when you type your own
+  useEffect(() => {
+    const el = grid.current;
+    if (!el) return;
+    const put = () => { const a = el.querySelector<HTMLElement>('input:checked')?.parentElement; setSpot(a ? { x: a.offsetLeft + a.offsetWidth / 2, y: a.offsetTop } : null); };
+    const see = new ResizeObserver(put);
+    see.observe(el);
+    put();
+    return () => see.disconnect();
+  }, [amount, monthly, open]);
   const go = (e: FormEvent) => { e.preventDefault(); if (amount >= 1) { setOpen(true); document.getElementById('donate')?.scrollIntoView(); } };
-  const every = monthly ? ' a month' : '';
 
   if (open) return (
     <div className="give-form" ref={box} tabIndex={-1} aria-label="Payment form">
@@ -69,32 +79,37 @@ function Give() {
       <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Change amount</button>
     </div>
   );
+  const shown = amount ? amount.toLocaleString('en-US') : '';
   return (
     <form className="give" onSubmit={go}>
-      <h2>Choose an amount</h2>
+      <h2 className="sr-only">Choose an amount</h2>
       <fieldset className="often"><legend className="sr-only">How often</legend>
-        {[false, true].map((m) => <label key={String(m)}><input type="radio" name="often" checked={monthly === m} onChange={() => { setMonthly(m); if (!AMOUNTS[m ? 'monthly' : 'once'].includes(pick)) setPick(50); }} /><span>{m ? 'Monthly' : 'One time'}</span></label>)}
+        {[false, true].map((m) => <label key={String(m)}><input type="radio" name="often" checked={monthly === m} onChange={() => setMonthly(m)} /><span>{m ? 'Monthly' : 'One time'}</span></label>)}
       </fieldset>
-      <fieldset className="amounts"><legend className="sr-only">Amount</legend>
-        {AMOUNTS[monthly ? 'monthly' : 'once'].map((n) => <label key={n}><input type="radio" name="amount" checked={!other && pick === n} onChange={() => { setPick(n); setOther(''); }} /><span>{usd(n)}</span></label>)}
+      <div><label className={shown.length > 3 ? 'much long' : 'much'}><b aria-hidden="true">$</b><span><i aria-hidden="true">{shown || '0'}</i>
+        <input aria-label="Amount in dollars" inputMode="numeric" autoComplete="off" value={shown} onChange={(e) => setAmount(Number(e.target.value.replace(/\D/g, '').slice(0, 6)))} /></span></label></div>
+      <p className="much-note">Pick an amount or type your own.</p>
+      <fieldset className="amounts" ref={grid}><legend className="sr-only">Amount</legend>
+        {list.map((n) => <label key={n}><input type="radio" name="amount" checked={amount === n} onChange={() => setAmount(n)} /><span>{usd(n)}</span></label>)}
+        {spot && <span className="stand" aria-hidden="true" style={{ transform: `translate(${spot.x}px, ${spot.y}px)` }}><i key={amount} /></span>}
       </fieldset>
-      <label className="other"><span>Other amount</span><b aria-hidden="true">$</b><input inputMode="numeric" autoComplete="off" value={other} onChange={(e) => setOther(e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 6))} /></label>
-      <button className="btn give-go">Donate {usd(amount)}{every}</button>
+      <button className="btn give-go" disabled={!amount}>Donate {amount ? usd(amount) : ''}{amount ? every : ''}</button>
     </form>
   );
 }
 
-// Only donating lives here. Sponsoring, applying and contact came off this page.
+// Only donating lives here. Sponsoring came off the site; applying has its own pages and contact is in the footer.
 export default function GetInvolved() {
   return (
     <>
       <PageTop world="gold" behind="rook" title="Donate to Rule the Board">
-        <p className="lead">Donations pay for our coaching, our boards and the entry fees that get students into rated tournaments.</p>
+        <p className="lead">Donations pay for our coaching, our boards, and the entry fees that get students into rated tournaments.</p>
         <p className="row"><a className="btn" href="#donate">Choose an amount</a></p>
       </PageTop>
       <div className="page solid t-gold">
         <section id="donate" className="giving" aria-label="Donate">
           <Give />
+          <ul className="covers"><li>Fund a student’s US Chess membership and gear</li><li>Cover a tournament entry fee</li></ul>
           <p className="note">Giving runs through Givebutter, so your card details never touch our site. The money comes straight to us. Form not loading? <a href={CAMPAIGN_URL} target="_blank" rel="noopener noreferrer">Donate on Givebutter<span className="sr-only"> (opens in a new tab)</span></a>.</p>
         </section>
       </div>

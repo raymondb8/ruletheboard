@@ -1,36 +1,45 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import useBoard from '../world/useBoard';
-import { IoSchoolOutline, IoRibbonOutline, IoPeopleOutline, IoHeartOutline } from 'react-icons/io5';
+import hours from '../assets/stats/hours.webp';
+import puzzles from '../assets/stats/puzzles.webp';
+import students from '../assets/stats/students.webp';
+import games from '../assets/stats/games.webp';
 import PartnerMarquee from '../components/PartnerMarquee';
 import Behind from '../components/Behind';
-import useCountUp, { formatCount } from '../hooks/useCountUp';
 import { images } from '../assets/images';
 import { currentStats, scholarsServed } from '../data/stats';
 import { IMPACT_REPORT_PDF } from '../data/org';
 
 const live = currentStats();
 
-// The four numbers from the first site, with their icons. Three go up every week on their own (src/data/stats.ts).
+// The four numbers from the first site, in its order and colours. The pictures are our own 3D models (tools/things.mjs). Three go up every week on their own (src/data/stats.ts).
 const stats = [
-  { value: scholarsServed, suffix: '+', label: 'Students served', icon: IoPeopleOutline },
-  { value: live.lessonHours, suffix: '', label: 'Lesson hours', icon: IoSchoolOutline },
-  { value: live.puzzles, suffix: '', label: 'Puzzles solved', icon: IoRibbonOutline },
-  { value: live.games, suffix: '', label: 'Games played', icon: IoHeartOutline },
+  { value: live.lessonHours, suffix: '', label: 'Lesson Hours', art: hours, color: '#12a09c' },
+  { value: live.puzzles, suffix: '', label: 'Puzzles Solved', art: puzzles, color: '#ee7d12' },
+  { value: scholarsServed, suffix: '+', label: 'Students Served', art: students, color: '#2b73c8' },
+  { value: live.games, suffix: '', label: 'Games Played', art: games, color: '#5fa833' },
 ];
 
-function Stat({ value, suffix, label, icon: I, on }: (typeof stats)[number] & { on: boolean }) {
-  const [seen, setSeen] = useState(false);
+function Stat({ value, suffix, label, art, color, on }: (typeof stats)[number] & { on: boolean }) {
+  const [seen, setSeen] = useState(false), [live, setLive] = useState(false);
   useEffect(() => { if (on) setSeen(true); }, [on]);
-  const ref = useCountUp<HTMLSpanElement>(value, seen);
+  // the page is built once and the numbers grow weekly, so draw them again in the browser
+  useEffect(() => setLive(true), []);
+  const text = value.toLocaleString('en-US') + suffix;
   return (
-    <div>
+    <div className={seen ? 'go' : undefined} style={{ '--c': color } as CSSProperties}>
       <dt>{label}</dt>
-      <dd><I aria-hidden="true" /><span ref={ref} suppressHydrationWarning>{formatCount(value)}</span>{suffix}</dd>
+      <dd key={String(live)} suppressHydrationWarning>
+        <i className="thing" aria-hidden="true"><b style={{ backgroundImage: `url(${art})` }} /></i>
+        <span className="sr-only" suppressHydrationWarning>{text}</span>
+        <span className="roll" aria-hidden="true" suppressHydrationWarning>
+          {[...text].map((c, i) => (/\d/.test(c) ? <i key={i} className={c === '1' ? 'one' : undefined} style={{ '--d': c, '--i': i } as CSSProperties} suppressHydrationWarning /> : <b key={i}>{c}</b>))}
+        </span>
+      </dd>
     </div>
   );
 }
-
 
 const gets = [
   ['Weekly lessons', 'plus optional office hours'],
@@ -40,7 +49,7 @@ const gets = [
 ];
 
 const roles = [
-  { who: 'Student', text: 'Grades K-12, with financial need. You don’t need a rating, a club or any experience, just time for a lesson every week.', to: '/scholars#apply', cta: 'Apply as a student' },
+  { who: 'Student', text: 'Grades K-12. You don’t need a rating, a club or any tournament experience, just time for a lesson every week.', to: '/scholars#apply', cta: 'Apply as a student' },
   { who: 'Coach', text: 'Coach a student through a season. You don’t need a master title, just the game and a free hour each week.', to: '/trainers', cta: 'Apply as a coach' },
   { who: 'Donor', text: 'Donations pay for our coaching, our boards and the entry fees that get students into rated tournaments.', to: '/get-involved#donate', cta: 'Donate' },
 ];
@@ -54,13 +63,14 @@ const mission = [
 const loadBoard = async () => {
   const { chapters, shots, build, cityX } = await import('../world/home');
   const pick = (k: keyof typeof images) => images[k].srcSet.split(', ').find((s) => s.endsWith(' 1280w'))?.split(' ')[0] ?? images[k].src;
-  return { chapters, shots, build, cityX, photos: { cys: pick('home-cys-preview'), founders: pick('about-founders') }, crowd: { chapter: 1, n: 100 } };
+  return { chapters: chapters(innerWidth / innerHeight < 0.95), shots, build, cityX, photos: { cys: pick('home-cys-preview'), founders: pick('about-founders') }, crowd: { chapter: 1, n: 100 } };
 };
 
 export default function Home() {
   const { root, canvas } = useBoard(loadBoard);
-  const [role, setRole] = useState(0);
   const [at, setAt] = useState(0);
+  const [role, setRole] = useState(0);
+  const r = roles[role];
 
   useEffect(() => {
     const el = root.current!;
@@ -70,7 +80,6 @@ export default function Home() {
     return () => el.removeEventListener('stop', on);
   }, [root]);
 
-  const r = roles[role];
   const squares = ['e2', 'e4', 'e5', 'e6', 'e7', 'e8'];
   const names = ['Start', 'Our students', 'Summer class', 'Scholarship', 'Who we are', 'Join'];
 
@@ -91,8 +100,8 @@ export default function Home() {
             <h1 className="huge">Free chess coaching for kids</h1>
             <div className="front">
               <p className="lead">
-                We’re a nonprofit in Atlanta. Students in grades K-12 with financial need get a coach, tournament entries
-                and a chess set, all paid for.
+                We’re a nonprofit in Atlanta. Students in grades K-12 from underserved communities get a year of coaching,
+                paid tournament entries and a chess set to keep.
               </p>
               <p className="row">
                 <Link className="btn" to="/scholars#apply">Apply</Link>
@@ -102,13 +111,13 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="stop" id="e4" data-stop>
+        <section className="stop tally" id="e4" data-stop>
           <span id="impact" className="anchor" />
           <div className="say">
             <h2 className="big">What our students have done</h2>
             <div className="front">
-                            <dl className="nums">{stats.map((x) => <Stat key={x.label} {...x} on={at === 1} />)}</dl>
               <p className="row"><a className="btn" href={IMPACT_REPORT_PDF} target="_blank" rel="noopener noreferrer">Read our impact report<span className="sr-only"> (PDF, opens in a new tab)</span></a></p>
+              <dl className="nums">{stats.map((x) => <Stat key={x.label} {...x} on={at === 1} />)}</dl>
             </div>
           </div>
         </section>
@@ -116,20 +125,19 @@ export default function Home() {
         <section className="stop" id="e5" data-stop>
           <span id="programs" className="anchor" />
           <div className="say">
-            <h2 className="big">Never played? Start here.</h2>
+            <h2 className="big">Checkmate Your Summer</h2>
             <div className="front">
               <p className="lead">
-                Checkmate Your Summer is our class for students in Odyssey Atlanta’s summer program. Most of them play their
-                first real game of chess there.
+                Hosted at Odyssey Atlanta, students learn and practice in a group environment accompanied by coaches and volunteers.
               </p>
-              <p className="row"><Link className="btn" to="/programs#programs">About the summer class</Link></p>
+              <p className="row"><Link className="btn" to="/programs#programs">Learn more<span className="sr-only"> about Checkmate Your Summer</span></Link></p>
             </div>
           </div>
         </section>
 
         <section className="stop" id="e6" data-stop>
           <div className="say">
-            <h2 className="big">Then get a coach for a year.</h2>
+            <h2 className="big">Get a coach for a year.</h2>
             <div className="front">
               <p className="lead">The scholarship pays for all of it.</p>
               <ul className="gets">
@@ -179,7 +187,7 @@ export default function Home() {
         <section id="what-we-do" aria-labelledby="what-we-do-heading" className="flood">
           <Behind piece="queen" at="right top" />
           <div className="wrap">
-            <div className="head"><h2 id="what-we-do-heading">Mission, vision, and purpose</h2></div>
+            <div className="head"><h2 id="what-we-do-heading">Mission, Vision, and Purpose</h2></div>
             <div className="thirds">{mission.map(([t, d]) => <div key={t}><h3 className="mid">{t}</h3><p className="text">{d}</p></div>)}</div>
           </div>
         </section>

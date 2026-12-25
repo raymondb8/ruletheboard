@@ -28,7 +28,7 @@ export default function Programs() {
   return (
     <>
       <PageTop world="teal" behind="bishop" title="Chess programs for grades K-12">
-        <p className="lead">A summer class for students who are new to chess, and a year-long scholarship for the ones who want to keep going.</p>
+        <p className="lead">Our year-long Rule the Board scholarship is awarded to highly committed, aspiring chess students, and our Checkmate Your Summer class is intended for students eager to get their feet wet, participate in workshops, group lessons, and more. Checkmate Your Summer is hosted at Odyssey Atlanta.</p>
         <p className="row"><a className="btn" href="#programs">See both programs</a></p>
       </PageTop>
       <div className="page t-teal">

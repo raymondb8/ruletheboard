@@ -108,6 +108,26 @@ export function hero(mat) {
   return g;
 }
 
+/** The king from the logo: coral cross, navy crown and body, blue collar, teal and coral foot, no face. Drawn once by tools/sprites.mjs for Our values. */
+const kingBody = [...neck(0.38, 0.36, 0.2, 1.0), ...arc(0.2, 1.06, 0.05, -90, 90, 6), [0.19, 1.12], [0.235, 1.2], [0.385, 1.66], ...arc(0.345, 1.69, 0.055, -10, 90, 8), [0, 1.775]];
+function cross(m) {
+  const s = new THREE.Shape(), a = 0.05, b = 0.095, r = 0.2;
+  [[-a, a], [-b, r], [b, r], [a, a], [r, b], [r, -b], [a, -a], [b * 0.8, -r * 1.25], [-b * 0.8, -r * 1.25], [-a, -a], [-r, -b], [-r, b]].forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 5 });
+  g.translate(0, 2.0, -0.035);
+  const o = new THREE.Mesh(g, m);
+  o.castShadow = o.receiveShadow = true;
+  return o;
+}
+export function logoKing(mat) {
+  const g = new THREE.Group(), t = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.075, 18, 64), mat(C.blue));
+  t.rotation.x = Math.PI / 2;
+  t.position.y = 1.06;
+  t.castShadow = true;
+  g.add(lathe([...foot, [0, 0.215]], mat(C.red), 72), lathe(ring2, mat(C.teal), 72), lathe(kingBody, mat(C.navy), 72), t, cross(mat(C.red)));
+  return g;
+}
+
 export const pawnGeometry = (seg = 20) => new THREE.LatheGeometry([...base, ...profile.pawn].filter((_, i) => i % 2 === 0 || i < 3).map((p) => new THREE.Vector2(p[0], p[1])), seg);
 
 /** A print in a thick white frame, standing on the board. */
@@ -188,20 +208,31 @@ export function chessSet(mat) {
 }
 
 /** A hanging lesson board, the kind coaches point at. */
+/* a flat piece for the coach's board, cut from the same outline as the turned one */
+function flat(kind, m) {
+  const g = new THREE.Group(), o = { depth: 0.12, bevelEnabled: false, curveSegments: 10 };
+  const add = (pts) => { const q = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), o), m); q.castShadow = true; g.add(q); };
+  const half = [...base, ...profile[kind]];
+  add([...half, ...half.slice().reverse().map(([x, y]) => [-x, y])]);
+  if (kind === 'king') { add([[-0.08, 2.1], [0.08, 2.1], [0.08, 2.62], [-0.08, 2.62]]); add([[-0.22, 2.32], [0.22, 2.32], [0.22, 2.47], [-0.22, 2.47]]); }
+  if (kind === 'rook') for (const x of [-0.32, 0, 0.32]) add([[x - 0.09, 1.5], [x + 0.09, 1.5], [x + 0.09, 1.76], [x - 0.09, 1.76]]);
+  return g;
+}
+/** A coach's demonstration board: eight by eight, with a rook ready to give a back-rank mate. */
 export function lessonBoard(mat) {
-  const g = new THREE.Group(), n = 6, q = 0.3, fr = box(n * q + 0.26, n * q + 0.26, 0.14, mat('#fff'), 0.06);
-  fr.position.y = 1.35;
+  const g = new THREE.Group(), n = 8, q = 0.24, fr = box(n * q + 0.2, n * q + 0.2, 0.14, mat('#fff'), 0.06), at = (v) => (v - 3.5) * q;
+  fr.position.y = 1.4;
   g.add(fr);
-  const t = new THREE.InstancedMesh(new THREE.BoxGeometry(q, q, 0.02), mat('#F0A24A'), 18);
+  const t = new THREE.InstancedMesh(new THREE.BoxGeometry(q, q, 0.02), mat('#F0A24A'), 32);
   let i = 0;
-  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) if ((x + y) % 2) t.setMatrixAt(i++, new THREE.Matrix4().makeTranslation((x - 2.5) * q, 1.35 + (y - 2.5) * q, 0.075));
+  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) if ((x + y) % 2 === 0) t.setMatrixAt(i++, new THREE.Matrix4().makeTranslation(at(x), 1.4 + at(y), 0.075));
   g.add(t);
-  for (const [x, y, c] of [[1, 1, C.gold], [2, 3, C.ink], [4, 2, C.gold], [3, 4, C.ink], [4, 4, C.ink]]) {
-    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.08, 24), mat(c));
-    d.rotation.x = Math.PI / 2;
-    d.position.set((x - 2.5) * q, 1.35 + (y - 2.5) * q, 0.12);
-    d.castShadow = true;
-    g.add(d);
+  const men = { [C.red]: { king: ['g1'], rook: ['e1'], pawn: ['f2', 'g2', 'h2', 'b3'] }, [C.ink]: { king: ['g8'], bishop: ['b6'], pawn: ['f7', 'g7', 'h7', 'a5'] } };
+  for (const [c, sets] of Object.entries(men)) for (const [kind, squares] of Object.entries(sets)) for (const sq of squares) {
+    const p = flat(kind, mat(c)), k = kind === 'pawn' ? 0.1 : 0.084;
+    p.scale.set(k, k, 0.3);
+    p.position.set(at(sq.charCodeAt(0) - 97), 1.4 + at(Number(sq[1]) - 1) - q * 0.4, 0.085);
+    g.add(p);
   }
   for (const x of [-0.7, 0.7]) { const l = box(0.1, 0.5, 0.1, mat(C.navy), 0.03, 2); l.position.set(x, 0.24, 0); g.add(l); }
   return g;

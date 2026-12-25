@@ -49,7 +49,22 @@ export default function useBoard(load: () => Promise<Record<string, unknown>>) {
       w?.tap(e.clientX, e.clientY);
     };
 
+    // On a tall screen the pawn stands under the words, so there the words stay put and trade places instead of sliding over it. If one is too tall (a small phone, big text) they scroll as usual.
+    let wide = 0, tall = 0;
+    const pin = () => {
+      if (stops.length < 2 || (wide === innerWidth && Math.abs(tall - innerHeight) < 130)) return;
+      wide = innerWidth; tall = innerHeight;
+      el.classList.remove('pin');
+      el.classList.toggle('pin', innerWidth / innerHeight < 0.95 && stops.every((s) => s.querySelector<HTMLElement>('.say')!.offsetHeight <= innerHeight + 1));
+    };
+    // tabbing to a button in another stop brings that stop up
+    const onFocus = (e: FocusEvent) => { const i = stops.findIndex((s) => s.contains(e.target as Node)); if (i >= 0 && i !== now && el.classList.contains('pin')) stops[i].scrollIntoView({ behavior: 'instant' }); };
+
     el.classList.add('js');
+    pin();
+    document.fonts?.ready.then(() => { wide = 0; if (!dead) pin(); });
+    addEventListener('resize', pin);
+    el.addEventListener('focusin', onFocus);
     read();
     addEventListener('scroll', onScroll, { passive: true });
     el.addEventListener('pointermove', onMove);
@@ -67,7 +82,7 @@ export default function useBoard(load: () => Promise<Record<string, unknown>>) {
         const [{ createWorld }, opts] = await Promise.all([import('./world'), load(), document.fonts?.load('800 74px "Bricolage Grotesque"')]);
         if (dead) return;
         w = createWorld(cv, { reduced, ...opts,
-          room: (i: number) => { const s = stops[i], t = s.querySelector('.say')!.getBoundingClientRect(); return { height: s.offsetHeight, text: t.bottom - s.getBoundingClientRect().top }; },
+          room: (i: number) => { const s = stops[i], t = s.querySelector('.say')!.getBoundingClientRect(), f = s.querySelector<HTMLElement>('.front')!; if (el.classList.contains('pin')) return { height: s.offsetHeight, text: f.offsetTop + f.offsetHeight }; return { height: s.offsetHeight, text: t.bottom - s.getBoundingClientRect().top }; },
           onSky: (c: string) => { el.style.setProperty('--sky', c); document.documentElement.style.setProperty('--sky', c); } });
         world.current = w;
         if (now > 0) w.go(now, true);
@@ -84,6 +99,8 @@ export default function useBoard(load: () => Promise<Record<string, unknown>>) {
       dead = true;
       cancelAnimationFrame(raf);
       removeEventListener('scroll', onScroll);
+      removeEventListener('resize', pin);
+      el.removeEventListener('focusin', onFocus);
       el.removeEventListener('pointermove', onMove);
       el.removeEventListener('click', onClick);
       document.removeEventListener('visibilitychange', sync);
