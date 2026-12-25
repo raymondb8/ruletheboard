@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import PageTop from '../components/PageTop';
 import Behind from '../components/Behind';
+import Accordion from '../components/Accordion';
 import { faqs } from '../data/faqs';
 import Img from '../components/Img';
 import { images } from '../assets/images';
@@ -100,7 +101,7 @@ export default function Programs() {
             <h2 id="faq-heading">First tournament?</h2>
             <p className="text">The questions parents ask us most before a first tournament.</p>
           </div>
-          <div className="faq">{faqs.map((f, i) => <details key={f.q} open={i === 0}><summary><h3>{f.q}</h3></summary><p>{f.a}</p></details>)}</div>
+          <Accordion items={faqs} />
           <p className="note">Still have questions? <Link to="/tournament-guide">Read our full guide to getting ready for tournaments</Link></p>
         </section>
       </div>

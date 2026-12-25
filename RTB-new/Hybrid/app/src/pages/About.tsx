@@ -60,7 +60,7 @@ export default function About() {
               {row.map((m) => (
                 <li key={m.name}>
                   {/* the name is right below, so the portrait takes an empty alt */}
-                  {m.photo && <img src={portraits[`../assets/team/${m.photo.slice(5)}.webp`]} alt="" className={m.founder ? 'ringed' : undefined} srcSet={`${portraits[`../assets/team/${m.photo.slice(5)}.webp`]} 480w`} sizes="260px" width={480} height={480} loading="lazy" decoding="async" />}
+                  {m.photo && <img src={portraits[`../assets/team/${m.photo.slice(5)}.webp`]} alt="" className={m.founder ? 'ringed' : undefined} srcSet={`${portraits[`../assets/team/${m.photo.slice(5)}.webp`]} 480w`} sizes="200px" width={480} height={480} loading="lazy" decoding="async" />}
                   <h3>{m.name}</h3>
                   <p>{m.founder && <b>Founder</b>}{m.role}</p>
                 </li>
@@ -135,9 +135,9 @@ const VALUES = [
 const ART: Record<string, string> = { King: king, Queen: queen, Knight: knight, Rook: rook, Bishop: bishop, Pawn: pawn };
 
 // Ring geometry for the desktop layout, in px inside a square stage.
-const STAGE = 1040;
+const STAGE = 860;
 const CENTER = STAGE / 2;
-const RADIUS = 372;
+const RADIUS = 306;
 const RING = VALUES.map((_, i) => {
   const angle = -Math.PI / 2 + (i * 2 * Math.PI) / VALUES.length; // start at 12 o'clock
   return { x: CENTER + RADIUS * Math.cos(angle), y: CENTER + RADIUS * Math.sin(angle) };
@@ -240,7 +240,7 @@ function ValuesWeb() {
   return (
     <>
       {/* Phone / tablet: the King, then each value fading up in turn. */}
-      <ul ref={mobile.ref} className="xl:hidden flex flex-wrap justify-center gap-x-6 gap-y-24 px-4 pt-20">
+      <ul ref={mobile.ref} className="vals lg:hidden flex flex-wrap justify-center gap-x-6 gap-y-24 px-4 pt-20">
         <ValueCircle item={KING} king className="basis-full flex justify-center" motion={entrance(mobile.phase, 0)} />
         {VALUES.map((v, i) => (
           <ValueCircle key={v.piece} item={v} motion={entrance(mobile.phase, 200 + i * 120)} />
@@ -249,7 +249,7 @@ function ValuesWeb() {
 
       {/* Desktop web: the King appears, then the five pieces travel out from
           behind it to their places on the ring, and the lines draw in last. */}
-      <div ref={desktop.ref} className="hidden xl:block relative mx-auto mt-24" style={{ width: STAGE, height: STAGE }}>
+      <div ref={desktop.ref} className="hidden lg:block relative mx-auto mt-24" style={{ width: STAGE, height: STAGE }}>
         <svg
           className="absolute inset-0 w-full h-full text-white/70"
           viewBox={`0 0 ${STAGE} ${STAGE}`}
@@ -271,8 +271,8 @@ function ValuesWeb() {
             king
             // z-10 so the five pieces slide out from behind it on entrance.
             className="absolute z-10"
-            // Centered by offsetting half the circle's own size (320px).
-            style={{ left: CENTER - 160, top: CENTER - 160 }}
+            // Centered by offsetting half the circle's own size (264px).
+            style={{ left: CENTER - 132, top: CENTER - 132 }}
             motion={entrance(desktop.phase, 0, 'translate(0, 0)')}
           />
           {VALUES.map((v, i) => (
@@ -280,7 +280,7 @@ function ValuesWeb() {
               key={v.piece}
               item={v}
               className="absolute"
-              style={{ left: RING[i].x - 132, top: RING[i].y - 132 }}
+              style={{ left: RING[i].x - 115, top: RING[i].y - 115 }}
               motion={entrance(desktop.phase, 250 + i * 110, `translate(${CENTER - RING[i].x}px, ${CENTER - RING[i].y}px)`)}
             />
           ))}

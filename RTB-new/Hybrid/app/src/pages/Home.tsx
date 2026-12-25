@@ -172,8 +172,10 @@ export default function Home() {
                 ))}
               </div>
               <div aria-live="polite" className="role-text">
-                <p className="lead" key={r.who}>{r.text}</p>
-                <p className="row"><Link className="btn" to={r.to}>{r.cta}</Link></p>
+                <div className="swap" key={r.who}>
+                  <p className="lead">{r.text}</p>
+                  <p className="row"><Link className="btn" to={r.to}>{r.cta}</Link></p>
+                </div>
               </div>
             </div>
           </div>

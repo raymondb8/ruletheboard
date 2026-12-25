@@ -5,6 +5,7 @@ import Footer from './Footer';
 import ScrollToTop from './ScrollToTop';
 import Seo from './Seo';
 import PageChange from './PageChange';
+import Rise from './Rise';
 
 export default function Layout() {
   return (
@@ -29,6 +30,7 @@ export default function Layout() {
       </main>
       <Footer />
       <PageChange />
+      <Rise />
     </div>
   );
 }

@@ -194,7 +194,7 @@ export function createWorld(canvas, opts) {
   // On a tall screen the words sit on top, so the picture is sized and moved to fill what is left under them.
   let fitV = 0, fitY = 0;
   const fit = () => {
-    const q = shots[chapter].m, box = opts.room?.(chapter), h = Math.min(H, box?.height ?? H), top = (box?.text ?? h * 0.56) + 14, end = h * 0.975, [a, b] = q.fit ?? [0.6, 0.95];
+    const q = shots[chapter].m, box = opts.room?.(chapter), h = Math.min(H, box?.height ?? H), top = (box?.text ?? h * 0.56) + 14, end = h * (q.end ?? 0.975), [a, b] = q.fit ?? [0.6, 0.95];
     const v = Math.max(h * 0.4, Math.min((W / 390) * 763, (end - top) / (b - a)));
     return [v, a * v - top - Math.max(0, end - top - (b - a) * v) * 0.6];
   };

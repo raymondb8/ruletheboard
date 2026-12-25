@@ -19,13 +19,23 @@ export default function PdfPreviewModal({
   onClose: () => void;
 }) {
   const [page, setPage] = useState(0);
+  const [leaving, setLeaving] = useState(false);
+  // fade out first, then let the page take it away
+  const close = () => setLeaving(true);
+  useEffect(() => {
+    if (!leaving) return;
+    const t = setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
+    return () => clearTimeout(t);
+    // onClose is a new function on every render of the page behind
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [leaving]);
 
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') setLeaving(true);
       if (event.key === 'ArrowRight') setPage((p) => Math.min(p + 1, pages.length - 1));
       if (event.key === 'ArrowLeft') setPage((p) => Math.max(p - 1, 0));
     };
@@ -35,12 +45,12 @@ export default function PdfPreviewModal({
       document.body.style.overflow = previous;
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [onClose, pages.length]);
+  }, [pages.length]);
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-primary/80 backdrop-blur-sm flex items-center justify-center p-4 md:p-10"
-      onClick={onClose}
+      className={`preview${leaving ? ' leaving' : ''} fixed inset-0 z-[60] bg-primary/80 backdrop-blur-sm flex items-center justify-center p-4 md:p-10`}
+      onClick={close}
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -68,7 +78,7 @@ export default function PdfPreviewModal({
             </a>
             <button
               type="button"
-              onClick={onClose}
+              onClick={close}
               aria-label="Close"
               className="w-10 h-10 rounded-full flex items-center justify-center text-primary hover:bg-primary-soft transition-colors"
             >
@@ -89,10 +99,11 @@ export default function PdfPreviewModal({
           </button>
 
           <Img
+            key={page}
             image={pages[page]}
             sizes="(min-width: 1280px) 1236px, 100vw"
             alt={`${title}, page ${page + 1} of ${pages.length}`}
-            className="max-h-full max-w-full object-contain shadow-lg"
+            className="swap max-h-full max-w-full object-contain shadow-lg"
             loading="eager"
           />
 

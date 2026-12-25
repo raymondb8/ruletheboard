@@ -146,7 +146,7 @@ export default function Nav() {
           {open ? 'Close' : 'Menu'}
         </button>
       </div>
-      <div id="menu" ref={panel} className="menu" hidden={!open}>
+      <div id="menu" ref={panel} className="menu">
         <nav aria-label="All pages">
           <ul ref={list} onPointerDown={(e) => grab(e, true)}>
             {pick && <li className={held ? 'pick held' : 'pick'} role="presentation" aria-hidden="true" style={{ width: pick.w, height: pick.h, transform: held ? `translateY(${held.at - pick.h / 2}px) scale(${1.03 - held.stretch / 2}, ${1.03 + held.stretch})` : `translateY(${pick.y}px)` }} />}
