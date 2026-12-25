@@ -59,12 +59,12 @@ export default function About() {
           <Img image={images['about-team']} sizes="100vw" className="group" alt="Seven members of the Rule the Board team standing together on a black and white checkered floor." />
           {teamRows.map((row, i) => (
             <ul key={i} className="people">
-              {row.map((m, n) => (
+              {row.map((m) => (
                 <li key={m.name}>
                   {/* the name is right below, so the portrait takes an empty alt */}
-                  <div className="face">{m.photo && <Img image={images[m.photo]} sizes="(min-width: 768px) 260px, 45vw" alt="" />}{m.founder && <FounderRing id={`founder-${i}-${n}`} />}</div>
+                  <div className={m.founder ? 'face founder' : 'face'}>{m.photo && <Img image={images[m.photo]} sizes="(min-width: 768px) 260px, 45vw" alt="" />}{m.founder && <i style={{ backgroundImage: `url(${king})` }} />}</div>
                   <h3>{m.name}</h3>
-                  <p>{m.role}</p>
+                  <p>{m.founder && 'Founder, '}{m.role}</p>
                 </li>
               ))}
             </ul>
@@ -94,18 +94,6 @@ export default function About() {
         </section>
       </div>
     </div>
-  );
-}
-
-/* A navy ring around the portrait that swells into a band at the bottom, with the word curved along it. */
-function FounderRing({ id }: { id: string }) {
-  return (
-    <svg className="founder" viewBox="0 0 200 200" role="img" aria-label="Founder">
-      <circle cx="100" cy="100" r="97" />
-      <path d="M36.6 166.1A91.6 91.6 0 0 0 163.4 166.1" />
-      <path id={id} className="line" d="M2.4 100A97.6 97.6 0 0 0 197.6 100" />
-      <text textAnchor="middle"><textPath href={`#${id}`} startOffset="50%">Founder</textPath></text>
-    </svg>
   );
 }
 
