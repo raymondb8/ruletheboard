@@ -56,9 +56,21 @@ const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 function Give() {
   const [monthly, setMonthly] = useState(false), [amount, setAmount] = useState(50), [open, setOpen] = useState(false);
   const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
+  const [form, setForm] = useState<'loading' | 'ready' | 'stuck'>('loading');
   const box = useRef<HTMLDivElement>(null), grid = useRef<HTMLFieldSetElement>(null);
   const list = AMOUNTS[monthly ? 'monthly' : 'once'], every = monthly ? ' a month' : '';
   useEffect(() => { if (open) box.current?.focus({ preventScroll: true }); }, [open]);
+  // The form is Givebutter's page in a frame, and a blocked frame looks just like a slow one from here. A working one
+  // sends messages, so none after a while means it isn't coming. If it turns up late, it still takes over.
+  useEffect(() => {
+    if (!open) return;
+    setForm('loading');
+    const heard = (e: MessageEvent) => { if (e.origin === 'https://givebutter.com') setForm('ready'); };
+    const late = () => setForm((f) => (f === 'ready' ? f : 'stuck'));
+    addEventListener('message', heard);
+    const noScript = setTimeout(() => { if (!customElements.get('givebutter-widget')) late(); }, 3000), noForm = setTimeout(late, 9000);
+    return () => { removeEventListener('message', heard); clearTimeout(noScript); clearTimeout(noForm); };
+  }, [open]);
   // the pawn stands on the amount you picked, like it does in the menu, and steps off when you type your own
   useEffect(() => {
     const el = grid.current;
@@ -72,9 +84,14 @@ function Give() {
   const go = (e: FormEvent) => { e.preventDefault(); if (amount >= 1) { setOpen(true); document.getElementById('donate')?.scrollIntoView(); } };
 
   if (open) return (
-    <div className="give-form" ref={box} tabIndex={-1} aria-label="Payment form">
+    <div className={`give-form ${form}`} ref={box} tabIndex={-1} aria-label="Payment form">
       <h2>{usd(amount)}{every}</h2>
-      <p className="text">Your amount is filled in. Press Continue to pay.</p>
+      <div role="status">
+        {form === 'loading' && <p className="text">Loading the payment form…</p>}
+        {form === 'ready' && <p className="text">Your amount is filled in. Press Continue to pay.</p>}
+        {form === 'stuck' && <p className="text">The payment form isn’t loading. An ad blocker or a slow connection can stop it. You can donate on our Givebutter page instead, and pick your amount there.</p>}
+      </div>
+      {form === 'stuck' && <a className="btn" href={CAMPAIGN_URL} target="_blank" rel="noopener noreferrer">Donate on Givebutter<span className="sr-only"> (opens in a new tab)</span></a>}
       <GivebutterWidget widgetId={GIVEBUTTER_WIDGET_ID} amount={amount} monthly={monthly} />
       <button type="button" className="btn ghost" onClick={() => setOpen(false)}>Change amount</button>
     </div>

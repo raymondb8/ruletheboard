@@ -1,33 +1,12 @@
 import { Link } from 'react-router-dom';
-import MessagePage from '../components/MessagePage';
+import PageTop from '../components/PageTop';
 
-/**
- * Placeholder for /privacy. Rule the Board doesn't have
- * finished legal copy yet — this says so honestly instead of shipping
- * invented policy text or a dead "#" link.
- */
+/** Holds the place of /privacy until Rule the Board has a real policy. Says so instead of showing made-up legal text. */
 export default function LegalPending({ title }: { title: string }) {
   return (
-    <MessagePage
-      eyebrow="In Progress"
-      title={title}
-      piece="queen"
-      body={
-        <>
-          We're finalizing this page. In the meantime, reach out to us directly at{' '}
-          <a className="text-secondary underline underline-offset-4" href="mailto:RuleTheBoardInc@gmail.com">
-            RuleTheBoardInc@gmail.com
-          </a>{' '}
-          with any questions.
-        </>
-      }
-    >
-      <Link
-        to="/"
-        className="focus-ring-invert lift-button navy-lift bg-primary text-on-primary px-8 py-4 rounded-xl font-label-bold text-label-bold tracking-widest uppercase text-center"
-      >
-        Back to home
-      </Link>
-    </MessagePage>
+    <PageTop world="teal" behind="queen" title={title}>
+      <p className="lead">We’re still working on this page. If you have a question about it, email us and we’ll answer.</p>
+      <p className="row"><a className="btn" href="mailto:RuleTheBoardInc@gmail.com">Email us</a><Link className="btn ghost" to="/">Go to the homepage</Link></p>
+    </PageTop>
   );
 }

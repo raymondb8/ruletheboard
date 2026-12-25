@@ -13,7 +13,7 @@ import ErrorPage from '../pages/ErrorPage';
  * the documented React behaviour, not a gap in this component.
  */
 export default class ErrorBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; /** the address, when this sits inside the menu and footer: going to another page clears the error */ at?: string },
   { hasError: boolean }
 > {
   state = { hasError: false };
@@ -26,9 +26,13 @@ export default class ErrorBoundary extends Component<
     console.error('Unhandled render error:', error, info.componentStack);
   }
 
+  componentDidUpdate(before: { at?: string }) {
+    if (this.state.hasError && before.at !== this.props.at) this.setState({ hasError: false });
+  }
+
   render() {
     if (this.state.hasError) {
-      return <ErrorPage onRetry={() => this.setState({ hasError: false })} />;
+      return <ErrorPage alone={this.props.at === undefined} />;
     }
     return this.props.children;
   }

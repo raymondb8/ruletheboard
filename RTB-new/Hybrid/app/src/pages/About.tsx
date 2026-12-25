@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import PageTop from '../components/PageTop';
 import Behind from '../components/Behind';
@@ -18,7 +18,9 @@ const IMPACT_REPORT_PAGES = Array.from({ length: 7 }, (_, i) => images[`impact-r
 
 
 export default function About() {
-  const [showReport, setShowReport] = useState(false);
+  const [showReport, setShowReport] = useState<{ x: number; y: number } | null>(null);
+  // from the keyboard a click has no place, so use the middle of the button
+  const openReport = (e: MouseEvent<HTMLElement>) => { const b = e.currentTarget.getBoundingClientRect(); setShowReport(e.detail ? { x: e.clientX, y: e.clientY } : { x: b.left + b.width / 2, y: b.top + b.height / 2 }); };
 
   return (
     <div className="relative">
@@ -27,7 +29,8 @@ export default function About() {
           pages={IMPACT_REPORT_PAGES}
           downloadHref={IMPACT_REPORT_PDF}
           title="2025-26 Impact Report"
-          onClose={() => setShowReport(false)}
+          from={showReport}
+          onClose={() => setShowReport(null)}
         />
       )}
       <PageTop world="green" behind="rook" title="About Rule the Board">
@@ -84,10 +87,10 @@ export default function About() {
 
         <section id="impact-report" aria-labelledby="impact-report-heading" className="wrap report">
           <Behind piece="king" at="right low" />
-          <button type="button" onClick={() => setShowReport(true)} aria-label="View the 2025-26 Impact Report"><Img image={images['impact-report-cover']} sizes="360px" alt="" /></button>
+          <button type="button" onClick={openReport} aria-label="View the 2025-26 Impact Report"><Img image={images['impact-report-cover']} sizes="360px" alt="" /></button>
           <div>
             <h2 id="impact-report-heading">2025-2026 Impact Report</h2>
-            <p className="row"><button type="button" onClick={() => setShowReport(true)} className="btn">View Report</button></p>
+            <p className="row"><button type="button" onClick={openReport} className="btn">View Report</button></p>
           </div>
         </section>
       </div>

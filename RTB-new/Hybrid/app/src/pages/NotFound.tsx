@@ -1,35 +1,12 @@
 import { Link } from 'react-router-dom';
-import MessagePage from '../components/MessagePage';
+import PageTop from '../components/PageTop';
 
-/**
- * Catch-all 404. Rendered inside Layout, so it keeps the Nav and Footer — a
- * lost visitor should still have the whole site one tap away.
- */
+/** Any address that has no page. Inside Layout, so the menu and footer are still there. */
 export default function NotFound() {
   return (
-    <MessagePage
-      eyebrow="Illegal move"
-      title="You've wandered off the board."
-      piece="knight"
-      body={
-        <>
-          This square doesn't exist. Not even the knight can reach it. The page may have moved, or the link that
-          brought you here has a typo in it.
-        </>
-      }
-    >
-      <Link
-        to="/"
-        className="focus-ring-invert lift-button coral-lift bg-secondary-strong text-on-secondary px-8 py-4 rounded-xl font-label-bold text-label-bold tracking-widest uppercase text-center"
-      >
-        Back to the board
-      </Link>
-      <Link
-        to="/programs"
-        className="lift-button navy-lift bg-primary text-on-primary px-8 py-4 rounded-xl font-label-bold text-label-bold tracking-widest uppercase text-center focus-ring-invert"
-      >
-        See our programs
-      </Link>
-    </MessagePage>
+    <PageTop world="blue" behind="knight" title="We can’t find that page">
+      <p className="lead">It may have moved, or there’s a typo in the link. You can start again from the homepage.</p>
+      <p className="row"><Link className="btn" to="/">Go to the homepage</Link><Link className="btn ghost" to="/programs">See our programs</Link></p>
+    </PageTop>
   );
 }

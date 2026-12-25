@@ -1,137 +1,90 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { Icon } from './icons';
 import Img, { type ResponsiveImage } from './Img';
 
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /**
- * In-page report preview — pages are pre-rendered to images (see
- * scripts/resize-images.mjs), so this is our own styled viewer rather than
- * handing off to the browser's native/Google-flavored PDF plugin.
+ * The report, page by page. The page's colour floods the screen from the button you pressed, the pages sit in a row
+ * you can swipe, and the pawn stands on the page you are reading. A real <dialog>, so the browser keeps the keyboard
+ * inside it and gives focus back afterwards. Pages are images made by scripts/resize-images.mjs.
  */
-export default function PdfPreviewModal({
-  pages,
-  downloadHref,
-  title,
-  onClose,
-}: {
+export default function PdfPreviewModal({ pages, downloadHref, title, from, onClose }: {
   pages: ResponsiveImage[];
   downloadHref: string;
   title: string;
+  /** where the colour starts, in the window */
+  from: { x: number; y: number };
   onClose: () => void;
 }) {
-  const [page, setPage] = useState(0);
-  const [leaving, setLeaving] = useState(false);
-  // fade out first, then let the page take it away
-  const close = () => setLeaving(true);
+  const box = useRef<HTMLDialogElement>(null), track = useRef<HTMLDivElement>(null);
+  const [page, setPage] = useState(0), [leaving, setLeaving] = useState(false);
+  const last = pages.length - 1;
+
+  const go = useCallback((i: number) => {
+    const t = track.current!, s = t.children[Math.max(0, Math.min(last, i))] as HTMLElement;
+    t.scrollTo({ left: s.offsetLeft + s.offsetWidth / 2 - t.clientWidth / 2, behavior: still() ? 'instant' : 'smooth' });
+  }, [last]);
+
+  useEffect(() => {
+    const d = box.current!, root = document.documentElement, before = root.style.overflow;
+    d.showModal();
+    root.style.overflow = 'hidden';
+    return () => { root.style.overflow = before; d.close(); };
+  }, []);
+
   useEffect(() => {
     if (!leaving) return;
-    const t = setTimeout(onClose, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200);
+    const t = setTimeout(() => { box.current?.close(); onClose(); }, still() ? 0 : 340);
     return () => clearTimeout(t);
     // onClose is a new function on every render of the page behind
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [leaving]);
 
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setLeaving(true);
-      if (event.key === 'ArrowRight') setPage((p) => Math.min(p + 1, pages.length - 1));
-      if (event.key === 'ArrowLeft') setPage((p) => Math.max(p - 1, 0));
-    };
-    document.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      document.body.style.overflow = previous;
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [pages.length]);
+  const read = () => {
+    const t = track.current!, mid = t.scrollLeft + t.clientWidth / 2;
+    const off = [...t.children].map((s) => Math.abs((s as HTMLElement).offsetLeft + (s as HTMLElement).offsetWidth / 2 - mid));
+    setPage(off.indexOf(Math.min(...off)));
+  };
+  // the colour around the pages closes it, like the space around any pop-up
+  const outside = (e: MouseEvent) => { if (!(e.target as Element).closest('a, button, .sheet-page')) setLeaving(true); };
 
   return (
-    <div
-      className={`preview${leaving ? ' leaving' : ''} fixed inset-0 z-[60] bg-primary/80 backdrop-blur-sm flex items-center justify-center p-4 md:p-10`}
-      onClick={close}
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={box}
+      className={leaving ? 'reader leaving' : 'reader'}
       aria-label={title}
+      style={{ '--x': `${from.x}px`, '--y': `${from.y}px`, '--n': pages.length } as CSSProperties}
+      onCancel={(e) => { e.preventDefault(); setLeaving(true); }}
+      onClick={outside}
+      onKeyDown={(e) => {
+        const to = e.key === 'ArrowRight' ? page + 1 : e.key === 'ArrowLeft' ? page - 1 : null;
+        if (to !== null) { e.preventDefault(); go(to); }
+      }}
     >
-      <div
-        className="bg-white rounded-2xl soft-card w-full max-w-2xl h-full max-h-[90vh] flex flex-col overflow-hidden"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-outline-variant shrink-0">
-          <div>
-            <h2 className="font-headline-md text-headline-md text-primary truncate">{title}</h2>
-            <p className="text-label-sm text-on-surface-variant">
-              Page {page + 1} of {pages.length}
-            </p>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <a
-              href={downloadHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="tactile-button bg-secondary-strong text-on-secondary px-4 py-2 rounded-xl font-label-bold text-label-sm uppercase flex items-center gap-2"
-            >
-              <Icon name="download" className="text-[18px]" />
-              <span className="hidden sm:inline">Download</span>
-            </a>
-            <button
-              type="button"
-              onClick={close}
-              aria-label="Close"
-              className="w-10 h-10 rounded-full flex items-center justify-center text-primary hover:bg-primary-soft transition-colors"
-            >
-              <Icon name="close" />
-            </button>
-          </div>
-        </div>
-
-        <div className="flex-1 min-h-0 bg-surface-muted flex items-center justify-center relative">
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.max(p - 1, 0))}
-            disabled={page === 0}
-            aria-label="Previous page"
-            className="absolute left-3 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center text-primary disabled:opacity-30 disabled:cursor-not-allowed hover:bg-primary-soft transition-colors z-10"
-          >
-            <Icon name="chevron_left" />
-          </button>
-
-          <Img
-            key={page}
-            image={pages[page]}
-            sizes="(min-width: 1280px) 1236px, 100vw"
-            alt={`${title}, page ${page + 1} of ${pages.length}`}
-            className="swap max-h-full max-w-full object-contain shadow-lg"
-            loading="eager"
-          />
-
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.min(p + 1, pages.length - 1))}
-            disabled={page === pages.length - 1}
-            aria-label="Next page"
-            className="absolute right-3 w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center text-primary disabled:opacity-30 disabled:cursor-not-allowed hover:bg-primary-soft transition-colors z-10"
-          >
-            <Icon name="chevron_right" />
-          </button>
-        </div>
-
-        <div className="flex items-center justify-center gap-2 py-4 border-t border-outline-variant shrink-0">
-          {pages.map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => setPage(i)}
-              aria-label={`Go to page ${i + 1}`}
-              className={`w-2 h-2 rounded-full transition-colors ${
-                i === page ? 'bg-secondary-strong' : 'bg-outline-variant hover:bg-outline'
-              }`}
-            />
-          ))}
+      <div className="reader-top">
+        <h2>{title}</h2>
+        <div className="reader-bar">
+          <a href={downloadHref} target="_blank" rel="noopener noreferrer">Download<span className="sr-only"> the report (PDF, opens in a new tab)</span></a>
+          <button type="button" onClick={() => setLeaving(true)}>Close</button>
         </div>
       </div>
-    </div>
+
+      <div className="reader-track" ref={track} onScroll={read}>
+        {pages.map((p, i) => (
+          <div key={p.src} className={i === page ? 'sheet-page now' : 'sheet-page'} onClick={() => i !== page && go(i)}>
+            <Img image={p} sizes="(min-width: 768px) 60vh, 86vw" alt={`${title}, page ${i + 1} of ${pages.length}`} loading={i < 2 ? 'eager' : 'lazy'} draggable={false} />
+          </div>
+        ))}
+      </div>
+      <button type="button" className="reader-turn back" onClick={() => go(page - 1)} disabled={page === 0} aria-label="Previous page"><Icon name="chevron_left" /></button>
+      <button type="button" className="reader-turn next" onClick={() => go(page + 1)} disabled={page === last} aria-label="Next page"><Icon name="chevron_right" /></button>
+
+      <div className="reader-pages" role="group" aria-label="Pages">
+        <span className="reader-pawn" aria-hidden="true" style={{ '--at': page } as CSSProperties} />
+        {pages.map((p, i) => <button key={p.src} type="button" aria-label={`Page ${i + 1}`} aria-current={i === page ? 'page' : undefined} onClick={() => go(i)}>{i + 1}</button>)}
+      </div>
+      <p className="sr-only" aria-live="polite">Page {page + 1} of {pages.length}</p>
+    </dialog>
   );
 }
