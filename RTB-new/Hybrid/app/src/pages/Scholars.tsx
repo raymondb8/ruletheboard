@@ -1,150 +1,64 @@
 import { Link } from 'react-router-dom';
-import { Pawn, Queen, MarginMotif } from '../components/ChessMotifs';
-import { WaveDivider, DotField, DashedRule } from '../components/Decor';
-import { Icon } from '../components/icons';
+import PageTop from '../components/PageTop';
+import Behind from '../components/Behind';
+import Img from '../components/Img';
+import { images } from '../assets/images';
+import { CONTACT_EMAIL, SCHOLARSHIP_DOC_PDF, STUDENT_APPLY_EMAIL } from '../data/org';
+
+const who = [
+  'Currently enrolled in grades K-12',
+  'Demonstrated financial need',
+  'Willing to commit to weekly lessons',
+  'No chess experience required',
+];
+const get = [
+  ['Weekly lessons', 'Plus optional office hours.'],
+  ['Tournaments', 'Up to 3 paid entries.'],
+  ['US Chess membership', 'For 1 year.'],
+  ['A chess set', 'A professional set, and Chess.com Diamond.'],
+];
+const ask = ['Student’s full name', 'Grade', 'School', 'Parent or guardian’s name, email and phone', 'Why the student wants to join Rule the Board'];
 
 export default function Scholars() {
   return (
-    <div className="relative overflow-hidden">
-      {/* Hero */}
-      <section className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-16 pb-12 md:pt-24 text-center relative">
-        <MarginMotif side="left" className="top-16" piece={<Pawn className="w-24 h-24 text-accent-teal/30" />} />
-        <MarginMotif side="right" className="top-16" piece={<Queen className="w-28 h-28 text-primary/25" />} />
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary-soft text-primary rounded-full mb-6">
-          <Icon name="workspace_premium" className="text-[18px]" filled />
-          <span className="text-label-sm font-label-bold uppercase">Scholars</span>
-        </div>
-        <h1 className="font-headline-xl text-headline-xl mb-6 text-primary max-w-3xl mx-auto">
-          Apply to be a chess scholar
-        </h1>
-        <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-          One year of coaching, paid tournament entries, and your own equipment. Open to students in grades K-12
-          who want to take chess seriously.
-        </p>
-      </section>
-
-      {/* Eligibility */}
-      <WaveDivider className="text-surface-muted" />
-      <section id="eligibility" aria-labelledby="eligibility-heading" className="scroll-mt-28 bg-surface-muted py-20 relative overflow-hidden">
-        <DotField className="opacity-[0.11]" />
-        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
-          <div className="max-w-2xl mb-10">
-            <h2 id="eligibility-heading" className="font-headline-lg text-headline-lg text-primary mb-3">Who Can Apply</h2>
-            <DashedRule className="mb-4 text-accent-green" />
-            <p className="text-on-surface-variant">
-              You do not need a rating, a club, or any tournament experience. If you've never played in a rated
-              event,{' '}
-              <Link to="/tournament-guide" className="text-secondary-strong font-medium underline underline-offset-4">
-                our tournament guide
-              </Link>{' '}
-              covers what to expect.
-            </p>
+    <>
+      <PageTop world="coral" behind="queen" title="Apply for a year of free chess coaching">
+        <p className="lead">Open to students in grades K-12 who want to take chess seriously. You don’t need a rating, a club or any tournament experience.</p>
+        <p className="row"><a className="btn" href="#apply">Apply</a></p>
+      </PageTop>
+      <div className="page t-coral">
+        <section id="eligibility" className="wrap band">
+          <Behind piece="knight" at="under" />
+          <h2>Who can apply</h2>
+          <div>
+            <ul className="rows card">{who.map((w) => <li key={w}>{w}</li>)}</ul>
+            <p className="note">Never played in a rated event? <Link to="/tournament-guide">Our tournament guide</Link> covers what to expect.</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter">
-            {[
-              'Currently enrolled in grades K-12',
-              'Demonstrated financial need',
-              'Willingness to commit to weekly lessons',
-              'No prior chess experience required',
-            ].map((item) => (
-              <div key={item} className="flex items-start gap-4 bg-white rounded-2xl p-5 border border-outline-variant">
-                <Icon name="check_circle" className="text-primary" />
-                <span className="font-body-md text-on-surface">{item}</span>
-              </div>
-            ))}
+        </section>
+        <figure className="wide">
+          <Img image={images['home-scholarship-preview']} sizes="100vw" alt="Two Rule the Board students at their boards at the Emory Castle Chess Grand Prix, clocks and scoresheets set up." />
+        </figure>
+        <section className="wrap band">
+          <Behind piece="rook" at="under" />
+          <h2>What you get</h2>
+          <div>
+            <dl className="rows two card">{get.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+            <p className="note"><a href={SCHOLARSHIP_DOC_PDF} target="_blank" rel="noopener noreferrer">Read the scholarship document<span className="sr-only"> (PDF, opens in a new tab)</span></a></p>
           </div>
-        </div>
-      </section>
-
-      {/* Application Form */}
-      <WaveDivider className="text-surface-muted" flip />
-      <section id="apply" aria-labelledby="apply-heading" className="scroll-mt-28 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-20">
-        <div className="bg-white rounded-[40px] p-8 md:p-16 soft-card border border-outline-variant max-w-3xl mx-auto">
-          <div className="mb-10 text-center">
-            <h2 id="apply-heading" className="font-headline-lg text-headline-lg text-primary mb-4">Scholarship Application</h2>
+        </section>
+        <section id="apply" className="tone">
+          <Behind piece="queen" at="under" />
+          <div className="wrap band">
+            <h2>Send us an email to apply</h2>
+            <div>
+              <p className="lead">The button opens an email with these questions already in it. Fill in your answers and press send.</p>
+              <ol className="ask">{ask.map((a) => <li key={a}>{a}</li>)}</ol>
+              <p className="row"><a className="btn" href={STUDENT_APPLY_EMAIL}>Start your application</a></p>
+              <p className="note">Button not working? Write to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
+            </div>
           </div>
-          {/* TODO(RTB): application timeline goes here (date applications open,
-              the deadline, and the date results go out). Hidden until the team
-              has real dates. */}
-          <form className="grid grid-cols-1 md:grid-cols-2 gap-6" onSubmit={(e) => e.preventDefault()}>
-            <div className="flex flex-col gap-2">
-              <label className="font-label-bold text-on-surface-variant" htmlFor="scholar-student-full-name">STUDENT FULL NAME</label>
-              <input id="scholar-student-full-name"
-                className="bg-white border-2 border-outline-variant rounded-xl p-3 input-focus font-body-md"
-                placeholder="Jane Doe"
-                type="text"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="font-label-bold text-on-surface-variant" htmlFor="scholar-grade-level">GRADE LEVEL</label>
-              <select id="scholar-grade-level" className="bg-white border-2 border-outline-variant rounded-xl p-3 input-focus font-body-md appearance-none">
-                <option>Kindergarten</option>
-                <option>1st Grade</option>
-                <option>2nd Grade</option>
-                <option>3rd Grade</option>
-                <option>4th Grade</option>
-                <option>5th Grade</option>
-                <option>6th Grade</option>
-                <option>7th Grade</option>
-                <option>8th Grade</option>
-                <option>9th Grade</option>
-                <option>10th Grade</option>
-                <option>11th Grade</option>
-                <option>12th Grade</option>
-              </select>
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="font-label-bold text-on-surface-variant" htmlFor="scholar-school-name">SCHOOL NAME</label>
-              <input id="scholar-school-name"
-                className="bg-white border-2 border-outline-variant rounded-xl p-3 input-focus font-body-md"
-                placeholder="Lincoln Elementary"
-                type="text"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="font-label-bold text-on-surface-variant" htmlFor="scholar-parent-guardian-name">PARENT / GUARDIAN NAME</label>
-              <input id="scholar-parent-guardian-name"
-                className="bg-white border-2 border-outline-variant rounded-xl p-3 input-focus font-body-md"
-                placeholder="John Doe"
-                type="text"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="font-label-bold text-on-surface-variant" htmlFor="scholar-parent-guardian-email">PARENT / GUARDIAN EMAIL</label>
-              <input id="scholar-parent-guardian-email"
-                className="bg-white border-2 border-outline-variant rounded-xl p-3 input-focus font-body-md"
-                placeholder="you@example.com"
-                type="email"
-              />
-            </div>
-            <div className="flex flex-col gap-2">
-              <label className="font-label-bold text-on-surface-variant" htmlFor="scholar-parent-guardian-phone">PARENT / GUARDIAN PHONE</label>
-              <input id="scholar-parent-guardian-phone"
-                className="bg-white border-2 border-outline-variant rounded-xl p-3 input-focus font-body-md"
-                placeholder="(555) 555-5555"
-                type="tel"
-              />
-            </div>
-            <div className="md:col-span-2 flex flex-col gap-2">
-              <label className="font-label-bold text-on-surface-variant" htmlFor="scholar-why-does-your-student-want-to-join-rule-the-board">WHY DOES YOUR STUDENT WANT TO JOIN RULE THE BOARD?</label>
-              <textarea id="scholar-why-does-your-student-want-to-join-rule-the-board"
-                className="bg-white border-2 border-outline-variant rounded-xl p-3 input-focus font-body-md"
-                placeholder="Tell us a little about your student and why chess interests them."
-                rows={4}
-              />
-            </div>
-            {/* TODO(RTB): the final scholar application questions are still to be
-                decided by the team. Add them as fields here. */}
-            <button
-              className="md:col-span-2 tactile-button focus-ring-invert bg-secondary-strong text-on-secondary py-5 rounded-2xl font-label-bold text-lg uppercase mt-2"
-              type="submit"
-            >
-              Submit Application
-            </button>
-            {/* TODO(RTB): application deadline, once the team sets it. */}
-          </form>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    </>
   );
 }

@@ -1,370 +1,195 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import useBoard from '../world/useBoard';
 import { IoSchoolOutline, IoRibbonOutline, IoPeopleOutline, IoHeartOutline } from 'react-icons/io5';
-import { Pawn, Rook, Knight, CheckerStrip, MarginMotif } from '../components/ChessMotifs';
 import PartnerMarquee from '../components/PartnerMarquee';
-import { WaveDivider, DotField, DashedRule } from '../components/Decor';
+import Behind from '../components/Behind';
 import useCountUp, { formatCount } from '../hooks/useCountUp';
-import useInView from '../hooks/useInView';
-import { Icon } from '../components/icons';
-import Img from '../components/Img';
 import { images } from '../assets/images';
 import { currentStats, scholarsServed } from '../data/stats';
-import { ODYSSEY_URL } from '../data/org';
+import { IMPACT_REPORT_PDF } from '../data/org';
 
-/*
- * The stat row. Three of the four figures accrue weekly on their own (see
- * src/data/stats.ts); scholars served is hand-set. Computed once at module
- * scope so the prerendered HTML and the first client render agree on the
- * number, and each stat is split into prefix / value / suffix so the number
- * itself can be counted up while "+" stays put around it.
- *
- * One accent color per stat, cycling through the full tertiary set — this is
- * the one place those colors are assigned to plain UI rather than a chess
- * motif, done deliberately per stat rather than reused as a single tint.
- */
 const live = currentStats();
 
+// The four numbers from the first site, with their icons. Three go up every week on their own (src/data/stats.ts).
 const stats = [
-  { prefix: '', value: live.lessonHours, suffix: '', label: 'Lesson Hours', icon: IoSchoolOutline, color: 'text-accent-teal' },
-  { prefix: '', value: live.puzzles, suffix: '', label: 'Puzzles Solved', icon: IoRibbonOutline, color: 'text-accent-orange' },
-  { prefix: '', value: scholarsServed, suffix: '+', label: 'Scholars Served', icon: IoPeopleOutline, color: 'text-accent-blue' },
-  { prefix: '', value: live.games, suffix: '', label: 'Games Played', icon: IoHeartOutline, color: 'text-accent-green' },
+  { value: scholarsServed, suffix: '+', label: 'Students served', icon: IoPeopleOutline },
+  { value: live.lessonHours, suffix: '', label: 'Lesson hours', icon: IoSchoolOutline },
+  { value: live.puzzles, suffix: '', label: 'Puzzles solved', icon: IoRibbonOutline },
+  { value: live.games, suffix: '', label: 'Games played', icon: IoHeartOutline },
 ];
 
-/* The five values, rotated through the hero headline. Same five that sit on
-   the ring on the About page. */
-const ROTATING_VALUES = ['excellence', 'resilience', 'integrity', 'passion', 'service'];
-/* The word shown first, and the only one shown under prefers-reduced-motion.
-   The board picked Resilience as the static word. Starting the rotation on it
-   (rather than switching to it after mount) keeps the prerendered HTML, a
-   no-JS visitor, and the reduced-motion visitor all on the same sentence. */
-const STATIC_INDEX = ROTATING_VALUES.indexOf('resilience');
-const ROTATION_MS = 2200;
-
-const FADE_MS = 260;
-const LONGEST_VALUE = ROTATING_VALUES.reduce((a, b) => (b.length > a.length ? b : a));
-
-/**
- * Swaps one word in the headline every couple of seconds. The first word
- * (Resilience) is in the markup from the start, so the prerendered HTML and a
- * visitor without JS both read a complete sentence. Under a reduced-motion
- * preference the word never changes.
- *
- * One word is on screen at a time: it fades out, then the next one fades in.
- * Crossfading two stacked words instead left them legible on top of each other
- * for a quarter second, which read as a smudge rather than a transition.
- *
- * The box is sized to the longest word so the headline doesn't reflow on each
- * swap, and aria-live is deliberately off: a screen reader should read the
- * sentence once, not announce a new value every two seconds.
- */
-function RotatingValue() {
-  const [index, setIndex] = useState(STATIC_INDEX);
-  const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    let swap: ReturnType<typeof setTimeout>;
-    const tick = setInterval(() => {
-      setVisible(false);
-      swap = setTimeout(() => {
-        setIndex((i) => (i + 1) % ROTATING_VALUES.length);
-        setVisible(true);
-      }, FADE_MS);
-    }, ROTATION_MS);
-
-    return () => {
-      clearInterval(tick);
-      clearTimeout(swap);
-    };
-  }, []);
-
+function Stat({ value, suffix, label, icon: I, on }: (typeof stats)[number] & { on: boolean }) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => { if (on) setSeen(true); }, [on]);
+  const ref = useCountUp<HTMLSpanElement>(value, seen);
   return (
-    <span className="relative inline-grid align-bottom text-secondary" aria-hidden="true">
-      <span
-        className={`col-start-1 row-start-1 text-left transition-opacity ${visible ? 'opacity-100' : 'opacity-0'}`}
-        style={{ transitionDuration: `${FADE_MS}ms` }}
-      >
-        {ROTATING_VALUES[index]}
-      </span>
-      {/* An invisible copy of the longest word holds the width open. */}
-      <span className="col-start-1 row-start-1 invisible" aria-hidden="true">
-        {LONGEST_VALUE}
-      </span>
-    </span>
-  );
-}
-
-function Stat({ stat }: { stat: (typeof stats)[number] }) {
-  const { ref, inView } = useInView<HTMLDivElement>();
-  const countRef = useCountUp<HTMLSpanElement>(stat.value, inView);
-  const Icon = stat.icon;
-
-  return (
-    <div ref={ref} className="text-center px-4">
-      <Icon className={`w-6 h-6 mx-auto mb-3 ${stat.color}`} aria-hidden="true" />
-      {/* The real figure is in the markup from the start; useCountUp animates
-          the span's text up to it once the card scrolls into view.
-          suppressHydrationWarning because the figure accrues weekly: HTML
-          prerendered at build time can be a week behind the browser's clock,
-          and the client's number is the correct one. */}
-      <div className="font-headline-lg text-headline-lg md:text-[40px] md:leading-[1] text-primary tabular-nums">
-        {stat.prefix}
-        <span ref={countRef} suppressHydrationWarning>{formatCount(stat.value)}</span>
-        {stat.suffix}
-      </div>
-      <div className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest mt-2">
-        {stat.label}
-      </div>
+    <div>
+      <dt>{label}</dt>
+      <dd><I aria-hidden="true" /><span ref={ref} suppressHydrationWarning>{formatCount(value)}</span>{suffix}</dd>
     </div>
   );
 }
 
+
+const gets = [
+  ['Weekly lessons', 'plus optional office hours'],
+  ['Tournaments', 'up to 3 paid entries'],
+  ['US Chess membership', 'for 1 year'],
+  ['A chess set', 'and Chess.com Diamond'],
+];
+
+const roles = [
+  { who: 'Student', text: 'Grades K-12, with financial need. You don’t need a rating, a club or any experience, just time for a lesson every week.', to: '/scholars#apply', cta: 'Apply as a student' },
+  { who: 'Coach', text: 'Coach a student through a season. You don’t need a master title, just the game and a free hour each week.', to: '/trainers', cta: 'Apply as a coach' },
+  { who: 'Donor', text: 'Donations pay for our coaching, our boards and the entry fees that get students into rated tournaments.', to: '/get-involved#donate', cta: 'Donate' },
+];
+
+const mission = [
+  ['Mission', 'Empower students to pursue their passion for chess through high-quality instruction and opportunities.'],
+  ['Vision', 'Build a nationwide, tight-knit chess community where every student has the opportunity to discover the joy of learning, playing, and growing through chess.'],
+  ['Purpose', 'Uplift learners from marginalized communities by encouraging discipline, critical thinking, resilience, and other principles that are highly valuable in all areas of life.'],
+];
+
+const loadBoard = async () => {
+  const { chapters, shots, build, cityX } = await import('../world/home');
+  const pick = (k: keyof typeof images) => images[k].srcSet.split(', ').find((s) => s.endsWith(' 1280w'))?.split(' ')[0] ?? images[k].src;
+  return { chapters, shots, build, cityX, photos: { cys: pick('home-cys-preview'), founders: pick('about-founders') }, crowd: { chapter: 1, n: 100 } };
+};
+
 export default function Home() {
+  const { root, canvas } = useBoard(loadBoard);
+  const [role, setRole] = useState(0);
+  const [at, setAt] = useState(0);
+
+  useEffect(() => {
+    const el = root.current!;
+    const on = (e: Event) => setAt((e as CustomEvent<number>).detail);
+    el.addEventListener('stop', on);
+    setAt(Number(el.dataset.at ?? 0));
+    return () => el.removeEventListener('stop', on);
+  }, [root]);
+
+  const r = roles[role];
+  const squares = ['e2', 'e4', 'e5', 'e6', 'e7', 'e8'];
+  const names = ['Start', 'Our students', 'Summer class', 'Scholarship', 'Who we are', 'Join'];
+
   return (
     <>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-10 pb-16 md:pt-16 md:pb-24 px-margin-mobile md:px-margin-desktop">
-        <div className="max-w-container-max mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="z-10 text-center lg:text-left">
-            <h1 className="font-headline-xl text-headline-xl mb-8 text-primary leading-tight">
-              Discover yourself through a chess education inspiring <RotatingValue />
-              {/* The visible word rotates and is hidden from assistive tech, so
-                  the heading still has one stable accessible name. */}
-              <span className="sr-only">excellence, resilience, integrity, passion, and service</span>
-            </h1>
-            <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center lg:justify-start">
-              <Link
-                to="/programs"
-                className="lift-button coral-lift focus-ring-invert bg-secondary-strong text-on-secondary px-8 py-4 rounded-xl font-label-bold text-label-bold tracking-widest uppercase text-center"
-              >
-                Our Program
-              </Link>
-              <Link
-                to="/scholars"
-                className="lift-button navy-lift bg-primary text-on-primary px-8 py-4 rounded-xl font-label-bold text-label-bold tracking-widest uppercase text-center"
-              >
-                Apply
-              </Link>
-              <Link
-                to="/about"
-                className="lift-button white-lift bg-white text-primary border border-outline-variant px-8 py-4 rounded-xl font-label-bold text-label-bold tracking-widest uppercase text-center"
-              >
-                Learn More
-              </Link>
-            </div>
-          </div>
-          <div className="relative lg:h-[500px]">
-            <div className="absolute -top-10 -right-10 w-64 h-64 bg-secondary-soft rounded-full blur-3xl opacity-70" />
-            <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-primary-soft rounded-full blur-3xl opacity-70" />
-            <div className="relative rounded-3xl overflow-hidden border-4 border-white soft-card h-full transform hover:rotate-1 transition-transform duration-500">
-              {/* The hero is the page's Largest Contentful Paint element, so it
-                  loads eagerly at high priority while every image below the fold
-                  is deferred. scripts/prerender.mjs also emits a <link rel=
-                  "preload"> for it, so the request starts before the bundle
-                  parses. */}
-              <Img
-                image={images['home-hero']}
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="w-full h-full object-cover"
-                alt="A Checkmate Your Summer student in an Odyssey shirt studying the board mid-game."
-                loading="eager"
-                fetchPriority="high"
-                decoding="sync"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+      <div className="world home" ref={root}>
+        <canvas ref={canvas} className="world-canvas" aria-hidden="true" />
 
-      {/* Stats / Trust Bar. The checker strip caps the band so the row reads as a
-          deliberate unit instead of four numbers floating in a gap. */}
-      <WaveDivider className="text-surface-muted" />
-      <section id="impact" className="scroll-mt-28 bg-surface-muted py-10 px-margin-mobile relative overflow-hidden">
-        <DotField className="opacity-[0.11]" />
-        <Rook className="pointer-events-none hidden xl:block absolute left-8 -bottom-6 w-24 h-24 text-accent-blue/20" />
-        <Rook className="pointer-events-none hidden xl:block absolute right-8 -bottom-6 w-24 h-24 text-accent-blue/20 -scale-x-100" />
-        <div className="max-w-container-max mx-auto">
-          <CheckerStrip className="w-[47px] h-[23px] mx-auto mb-8" />
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-y-10 md:divide-x md:divide-outline-variant">
-            {stats.map((stat) => (
-              <Stat key={stat.label} stat={stat} />
-            ))}
-          </div>
-        </div>
-      </section>
+        <nav className="file" aria-label="On this page">
+          <span aria-hidden="true">{names[at]}</span>
+          {squares.map((q, i) => (
+            <a key={q} href={`#${q}`} aria-label={names[i]} title={names[i]} aria-current={at === i ? 'step' : undefined}><i /></a>
+          ))}
+        </nav>
 
-      {/* The partner bar shares the stats band so the two read as one tinted
-          section with a single wave in and out. */}
-      <PartnerMarquee />
-      <WaveDivider className="text-surface-muted" flip />
-
-      {/* Mission, vision, purpose. The three statements are quoted word for word
-          from the founders' 2025-26 Impact Report (page 2), so they stay as
-          written even where the site's copy rules would phrase them otherwise.
-          TODO(RTB): the board pointed at its "RTB Info" resource for these. If
-          that doc has newer wording than the Impact Report, swap it in here. */}
-      <section id="what-we-do" aria-labelledby="what-we-do-heading" className="scroll-mt-28 py-20 px-margin-mobile md:px-margin-desktop bg-background relative overflow-hidden">
-        <MarginMotif side="left" className="top-16" piece={<Pawn className="w-24 h-24 text-accent-teal/30" />} />
-        <MarginMotif side="right" className="top-16" piece={<Knight className="w-28 h-28 text-accent-orange/30" />} />
-        <div className="max-w-container-max mx-auto">
-          <div className="text-center mb-12">
-            <h2 id="what-we-do-heading" className="font-headline-lg text-headline-lg text-primary mb-3">Mission, Vision, and Purpose</h2>
-            <DashedRule className="mx-auto text-accent-teal" />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-            {[
-              {
-                title: 'Mission',
-                icon: 'school',
-                well: 'bg-primary-soft',
-                body: 'Empower students to pursue their passion for chess through high-quality instruction and opportunities.',
-              },
-              {
-                title: 'Vision',
-                icon: 'groups',
-                well: 'bg-primary-soft',
-                body: 'Build a nationwide, tight-knit chess community where every student has the opportunity to discover the joy of learning, playing, and growing through chess.',
-              },
-              {
-                title: 'Purpose',
-                icon: 'inventory_2',
-                well: 'bg-primary-soft',
-                body: 'Uplift learners from marginalized communities by encouraging discipline, critical thinking, resilience, and other principles that are highly valuable in all areas of life.',
-              },
-            ].map((card) => (
-              <div
-                key={card.title}
-                className="bg-white p-8 rounded-[32px] border border-outline-variant card-shadow hover:shadow-md transition-shadow group"
-              >
-                <div
-                  className={`w-16 h-16 ${card.well} flex items-center justify-center rounded-2xl mb-6 group-hover:scale-110 transition-transform`}
-                >
-                  <Icon name={card.icon} className="text-primary text-3xl" />
-                </div>
-                <h3 className="font-headline-md text-headline-md text-primary mb-3">{card.title}</h3>
-                <p className="font-body-md text-body-md text-on-surface-variant">{card.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Program Previews */}
-      <WaveDivider className="text-surface-muted" />
-      <section id="programs" aria-labelledby="programs-heading" className="scroll-mt-28 py-20 px-margin-mobile md:px-margin-desktop bg-surface-muted">
-        <div className="max-w-container-max mx-auto">
-          <div className="mb-10">
-            <div className="max-w-2xl">
-              <h2 id="programs-heading" className="font-headline-lg text-headline-lg text-primary mb-3">Our Programs</h2>
-              <DashedRule className="mb-4 text-accent-orange" />
-              <p className="font-body-md text-body-md text-on-surface-variant">
-                Rule the Board currently offers two programs. Our year-long Rule the Board scholarship is awarded
-                to highly committed, aspiring chess scholars, and our Checkmate Your Summer class is intended for
-                students eager to get their feet wet, participate in workshops, group lessons, and more. Checkmate
-                Your Summer is hosted at Odyssey Atlanta.
+        <section className="stop first" id="e2" data-stop>
+          <div className="say">
+            <h1 className="huge">Free chess coaching for kids</h1>
+            <div className="front">
+              <p className="lead">
+                We’re a nonprofit in Atlanta. Students in grades K-12 with financial need get a coach, tournament entries
+                and a chess set, all paid for.
+              </p>
+              <p className="row">
+                <Link className="btn" to="/scholars#apply">Apply</Link>
+                <Link className="btn ghost" to="/get-involved#donate">Donate</Link>
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
-            <div className="flex flex-col md:flex-row bg-white rounded-3xl overflow-hidden card-shadow border border-outline-variant hover:shadow-lg transition-all">
-              <div className="w-full md:w-2/5 h-64 md:h-auto">
-                <Img
-                  image={images['home-scholarship-preview']}
-                  sizes="(min-width: 768px) 40vw, 100vw"
-                  className="w-full h-full object-cover"
-                  alt="Two Rule the Board scholars at their boards at the Emory Castle Chess Grand Prix, clocks and scoresheets set up."
-                />
-              </div>
-              <div className="p-8 md:w-3/5 flex flex-col justify-center">
-                <div className="text-primary font-label-bold text-label-sm uppercase tracking-widest mb-2">
-                  Annual Program
-                </div>
-                <h3 className="font-headline-md text-headline-md text-primary mb-3">Rule the Board Scholarship</h3>
-                <p className="font-body-md text-body-md text-on-surface-variant mb-6">
-                  Resources provided throughout the year, such as private lessons, tournament entries, and more!
-                </p>
-                <Link
-                  to="/scholars"
-                  className="tactile-button coral-lift focus-ring-invert bg-secondary-strong text-on-secondary self-start px-8 py-3 rounded-xl font-label-bold text-label-bold tracking-widest uppercase text-center"
-                >
-                  Learn More
-                  <span className="sr-only"> about the Rule the Board Scholarship</span>
-                </Link>
-              </div>
+        </section>
+
+        <section className="stop" id="e4" data-stop>
+          <span id="impact" className="anchor" />
+          <div className="say">
+            <h2 className="big">What our students have done</h2>
+            <div className="front">
+                            <dl className="nums">{stats.map((x) => <Stat key={x.label} {...x} on={at === 1} />)}</dl>
+              <p className="row"><a className="btn" href={IMPACT_REPORT_PDF} target="_blank" rel="noopener noreferrer">Read our impact report<span className="sr-only"> (PDF, opens in a new tab)</span></a></p>
             </div>
-            <div className="flex flex-col md:flex-row bg-white rounded-3xl overflow-hidden card-shadow border border-outline-variant hover:shadow-lg transition-all">
-              <div className="w-full md:w-2/5 h-64 md:h-auto">
-                <Img
-                  image={images['home-cys-preview']}
-                  sizes="(min-width: 768px) 40vw, 100vw"
-                  className="w-full h-full object-cover"
-                  alt="A Checkmate Your Summer coach walking a group of students through a position."
-                />
+          </div>
+        </section>
+
+        <section className="stop" id="e5" data-stop>
+          <span id="programs" className="anchor" />
+          <div className="say">
+            <h2 className="big">Never played? Start here.</h2>
+            <div className="front">
+              <p className="lead">
+                Checkmate Your Summer is our class for students in Odyssey Atlanta’s summer program. Most of them play their
+                first real game of chess there.
+              </p>
+              <p className="row"><Link className="btn" to="/programs#programs">About the summer class</Link></p>
+            </div>
+          </div>
+        </section>
+
+        <section className="stop" id="e6" data-stop>
+          <div className="say">
+            <h2 className="big">Then get a coach for a year.</h2>
+            <div className="front">
+              <p className="lead">The scholarship pays for all of it.</p>
+              <ul className="gets">
+                {gets.map(([a, b]) => <li key={a}><b>{a}</b> {b}</li>)}
+              </ul>
+              <p className="row"><Link className="btn" to="/scholars">See who can apply</Link></p>
+            </div>
+          </div>
+        </section>
+
+        <section className="stop" id="e7" data-stop>
+          <div className="say">
+            <h2 className="big">We didn’t want the class to end.</h2>
+            <div className="front">
+              <p className="lead">
+                We taught chess at Odyssey for a summer and were blown away by how fast the students learned.
+                Nathan, Leonardo and Arjun started Rule the Board so they could keep playing.
+              </p>
+              <p className="row"><Link className="btn" to="/about#our-team">Meet the team</Link></p>
+            </div>
+          </div>
+        </section>
+
+        <section className="stop" id="e8" data-stop>
+          <span id="get-involved" className="anchor" />
+          <div className="say">
+            <h2 className="big">How do you want to join us?</h2>
+            <div className="front">
+              <div className="roles" role="group" aria-label="Join as">
+                {roles.map((x, i) => (
+                  <button key={x.who} type="button" aria-pressed={role === i} onClick={() => setRole(i)}>{x.who}</button>
+                ))}
               </div>
-              <div className="p-8 md:w-3/5 flex flex-col justify-center">
-                <div className="text-on-surface-variant font-label-bold text-label-sm uppercase tracking-widest mb-2">
-                  Summer Program
-                </div>
-                <h3 className="font-headline-md text-headline-md text-primary mb-3">Checkmate Your Summer</h3>
-                <p className="font-body-md text-body-md text-on-surface-variant mb-6">
-                  Hosted at Odyssey Atlanta, scholars learn and practice in a group environment accompanied by
-                  coaches and volunteers.
-                </p>
-                {/* Odyssey runs the class, so "learn more" goes to them rather
-                    than to a page of ours. */}
-                <a
-                  href={ODYSSEY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="tactile-button navy-lift bg-primary text-on-primary self-start px-8 py-3 rounded-xl font-label-bold text-label-bold tracking-widest uppercase text-center"
-                >
-                  Learn more
-                  <span className="sr-only"> about Checkmate Your Summer at Odyssey Atlanta (opens in a new tab)</span>
-                </a>
+              <div aria-live="polite" className="role-text">
+                <p className="lead" key={r.who}>{r.text}</p>
+                <p className="row"><Link className="btn" to={r.to}>{r.cta}</Link></p>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <WaveDivider className="text-surface-muted" flip />
+      <div className="sheet page t-gold">
+        <div id="partners"><PartnerMarquee /></div>
 
-      {/* CTA Section */}
-      <section id="get-involved" aria-labelledby="get-involved-heading" className="scroll-mt-28 py-20 px-margin-mobile">
-        <div className="max-w-container-max mx-auto bg-primary rounded-[40px] p-8 md:p-16 text-center relative overflow-hidden">
-          <DotField className="opacity-[0.10]" />
-          {/* Pieces framing the CTA, tinted white because this band is navy. */}
-          <Pawn className="pointer-events-none hidden lg:block absolute left-10 bottom-0 w-28 h-28 text-white/[0.07]" />
-          <Knight className="pointer-events-none hidden lg:block absolute right-10 bottom-0 w-32 h-32 text-white/[0.07]" />
-          <div className="relative z-10">
-            {/* Same checker strip that caps the stats band, repeated here so the
-                two most important moments on the page are marked the same way. */}
-            <CheckerStrip className="w-[47px] h-[23px] mx-auto mb-6" />
-            <h2 id="get-involved-heading" className="font-headline-xl text-headline-xl text-white mb-6">Make a difference</h2>
-            <p className="font-body-lg text-body-lg text-white/75 max-w-2xl mx-auto mb-10">
-              We operate through volunteers and your support. All funds and resources are directed to our
-              scholars.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-6 justify-center">
-              <Link
-                to="/get-involved#sponsor"
-                className="lift-button coral-lift focus-ring-invert bg-secondary-strong text-on-secondary px-10 py-5 rounded-2xl font-label-bold text-label-bold tracking-widest uppercase text-center"
-              >
-                Become a Sponsor
-              </Link>
-              <Link
-                to="/get-involved#donate"
-                className="lift-button white-lift bg-white text-primary px-10 py-5 rounded-2xl font-label-bold text-label-bold tracking-widest uppercase text-center"
-              >
-                Donate
-              </Link>
-            </div>
+        {/* Mission, vision and purpose, word for word from the founders' 2025-26 Impact Report (page 2). */}
+        <section id="what-we-do" aria-labelledby="what-we-do-heading" className="flood">
+          <Behind piece="queen" at="right top" />
+          <div className="wrap">
+            <div className="head"><h2 id="what-we-do-heading">Mission, vision, and purpose</h2></div>
+            <div className="thirds">{mission.map(([t, d]) => <div key={t}><h3 className="mid">{t}</h3><p className="text">{d}</p></div>)}</div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section aria-labelledby="give-heading" className="call">
+          <h2 id="give-heading">Make a difference</h2>
+          <p className="text">We operate through volunteers and your support. All funds and resources are directed to our students.</p>
+          <p className="row"><Link className="btn ghost" to="/get-involved#donate">Donate</Link></p>
+        </section>
+      </div>
     </>
   );
 }

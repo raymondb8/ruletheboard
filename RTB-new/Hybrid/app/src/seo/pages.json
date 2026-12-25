@@ -28,29 +28,29 @@
     },
     {
       "path": "/scholars",
-      "title": "Apply to be a Chess Scholar",
+      "title": "Apply for Free Chess Coaching",
       "description": "One year of chess coaching, paid tournament entries, and your own equipment. Open to students in grades K-12 who want to take chess seriously.",
-      "breadcrumb": "Scholars",
+      "breadcrumb": "Students",
       "image": "/og-scholars.jpg"
     },
     {
       "path": "/trainers",
       "title": "Apply to be a Chess Trainer",
-      "description": "Coach a Rule the Board scholar through a season in Atlanta. You do not need a master title, just the game and a free hour each week.",
+      "description": "Coach a Rule the Board student through a season in Atlanta. You do not need a master title, just the game and a free hour each week.",
       "breadcrumb": "Trainers",
       "image": "/og-trainers.jpg"
     },
     {
       "path": "/get-involved",
-      "title": "Donate, Sponsor, or Coach",
-      "description": "Rule the Board runs on donations and volunteer coaches. Give online, sponsor a season of chess for students in Atlanta, or apply to coach.",
+      "title": "Donate",
+      "description": "Give online to Rule the Board. Donations pay for chess coaching, boards, and tournament entry fees for students in Atlanta.",
       "breadcrumb": "Get Involved",
       "image": "/og-get-involved.jpg"
     },
     {
       "path": "/tournament-guide",
       "title": "Your First Chess Tournament: A Guide",
-      "description": "Everything Rule the Board scholars need to know before their first rated tournament: pairings, the Swiss system, clock rules, and etiquette.",
+      "description": "Everything Rule the Board students need to know before their first rated tournament: pairings, the Swiss system, clock rules, and etiquette.",
       "breadcrumb": "Tournament Guide",
       "image": "/og-tournament-guide.jpg",
       "datePublished": "2026-08-25",

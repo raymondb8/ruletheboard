@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Pawn, Knight, MarginMotif } from '../components/ChessMotifs';
-import { WaveDivider, DashedRule } from '../components/Decor';
-import { Icon } from '../components/icons';
+import PageTop from '../components/PageTop';
+import Behind from '../components/Behind';
+import { CONTACT_EMAIL } from '../data/org';
 
 const format = [
   {
@@ -91,159 +91,64 @@ const notationExamples = [
 
 export default function TournamentGuide() {
   return (
-    <div className="relative overflow-hidden">
-      <section className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop pt-16 pb-12 md:pt-24 text-center relative">
-        <MarginMotif side="left" className="top-16" piece={<Pawn className="w-24 h-24 text-accent-teal/30" />} />
-        <MarginMotif side="right" className="top-16" piece={<Knight className="w-28 h-28 text-accent-orange/30" />} />
-        <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary-soft text-primary rounded-full mb-6">
-          <Icon name="menu_book" className="text-[18px]" />
-          <span className="text-label-sm font-label-bold uppercase">Parents' & Scholars' Guide</span>
-        </div>
-        <h1 className="font-headline-xl text-headline-xl mb-6 text-primary max-w-3xl mx-auto">
-          A guide to your first chess tournament
-        </h1>
-        <p className="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-          Tournaments are exciting, but they can be overwhelming the first time. Here's everything Rule the Board
-          scholars need to know before the clock starts ticking.
-        </p>
-        <nav aria-label="On this page" className="mt-8 flex flex-wrap justify-center gap-3">
-          {[
-            ['#format', 'Format'],
-            ['#etiquette', 'Etiquette'],
-            ['#what-to-bring', 'What to bring'],
-            ['#notation', 'Notation'],
-          ].map(([href, label]) => (
-            <a
-              key={href}
-              href={href}
-              className="px-4 py-2 rounded-full bg-primary-soft text-primary font-label-bold text-label-bold"
-            >
-              {label}
-            </a>
-          ))}
+    <div className="relative">
+      <PageTop world="orange" behind="bishop" title="A guide to your first chess tournament">
+        <p className="lead">Tournaments are exciting, but they can be overwhelming the first time. Here’s everything Rule the Board students need to know before the clock starts.</p>
+        <nav aria-label="On this page" className="row jump">
+          <a href="#format">Format</a><a href="#etiquette">Etiquette</a><a href="#what-to-bring">What to bring</a><a href="#notation">Notation</a>
         </nav>
-      </section>
-
-      <section id="format" aria-labelledby="format-heading" className="scroll-mt-28 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-12">
-        <div className="max-w-2xl mb-10">
-          <h2 id="format-heading" className="font-headline-lg text-headline-lg text-primary mb-3">Format of a Tournament</h2>
-          <DashedRule className="mb-4 text-accent-teal" />
-          <p className="text-on-surface-variant">Tournaments can feel chaotic, but they always follow this structure.</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
-          {format.map((item, i) => (
-            <div key={item.title} className="flex gap-4 bg-white rounded-2xl p-5 border border-outline-variant soft-card">
-              <span className="font-headline-md text-headline-md text-secondary shrink-0">{i + 1}</span>
-              <div>
-                <h3 className="font-label-bold text-label-bold text-primary mb-1">{item.title}</h3>
-                <p className="text-on-surface-variant text-body-md">{item.body}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <WaveDivider className="text-surface-muted" />
-      <section id="etiquette" aria-labelledby="etiquette-heading" className="scroll-mt-28 bg-surface-muted py-16">
-        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
-          <div className="max-w-2xl mb-10">
-            <h2 id="etiquette-heading" className="font-headline-lg text-headline-lg text-primary mb-3">Chess Tournament Etiquette</h2>
-            <DashedRule className="mb-4 text-accent-orange" />
-            <p className="text-on-surface-variant">
-              When competing, scholars represent Odyssey and Rule the Board. Sportsmanship, respect, and
-              focus are expected at all times.
-            </p>
+      </PageTop>
+      <div className="page t-orange">
+        <section id="format" aria-labelledby="format-heading" className="wrap">
+          <Behind piece="king" at="right top" />
+          <div className="head left">
+            <h2 id="format-heading">Format of a tournament</h2>
+            <p className="text">Tournaments can feel chaotic, but they always follow this structure.</p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-            {etiquette.map((section) => (
-              <div key={section.phase} className="bg-white rounded-[24px] p-6 border border-outline-variant soft-card">
-                <h3 className="font-headline-md text-headline-md text-primary mb-4">{section.phase}</h3>
-                <ul className="space-y-3">
-                  {section.rules.map((rule) => (
-                    <li key={rule} className="flex gap-3 text-body-md text-on-surface-variant">
-                      <Icon name="check" className="text-primary text-[18px] shrink-0 mt-0.5" />
-                      {rule}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+          <ol className="steps">{format.map((x) => <li key={x.title}><h3>{x.title}</h3><p>{x.body}</p></li>)}</ol>
+        </section>
 
-      <WaveDivider className="text-surface-muted" flip />
-      <section id="what-to-bring" aria-labelledby="what-to-bring-heading" className="scroll-mt-28 max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-16">
-        <div className="max-w-2xl mb-10">
-          <h2 id="what-to-bring-heading" className="font-headline-lg text-headline-lg text-primary mb-3">What to Bring</h2>
-          <DashedRule className="mb-4 text-accent-green" />
-          <p className="text-on-surface-variant">
-            The scholarship provides your chess gear. Packing it on tournament day is on you.
-          </p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter">
-          {packingList.map((item) => (
-            <div key={item} className="flex items-start gap-4 bg-white rounded-2xl p-5 border border-outline-variant">
-              <Icon name="check_circle" className="text-primary" />
-              <span className="font-body-md text-on-surface">{item}</span>
+        <section id="etiquette" aria-labelledby="etiquette-heading" className="flood">
+          <Behind piece="knight" at="right top" />
+          <div className="wrap">
+            <div className="head left">
+              <h2 id="etiquette-heading">Chess tournament etiquette</h2>
+              <p className="text">When competing, students represent Odyssey and Rule the Board. Sportsmanship, respect, and focus are expected at all times.</p>
             </div>
-          ))}
-        </div>
-      </section>
-
-      <WaveDivider className="text-surface-muted" />
-      <section id="notation" aria-labelledby="notation-heading" className="scroll-mt-28 bg-surface-muted py-16">
-        <div className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop">
-          <div className="max-w-2xl mb-10">
-            <h2 id="notation-heading" className="font-headline-lg text-headline-lg text-primary mb-3">Notation Basics</h2>
-            <DashedRule className="mb-4 text-accent-blue" />
-            <p className="text-on-surface-variant">
-              Every scholar is required to notate their own games. Here's the quick version.
-            </p>
+            <div className="thirds">{etiquette.map((x) => <div key={x.phase}><h3 className="mid">{x.phase}</h3><ul className="lines soft">{x.rules.map((q) => <li key={q}>{q}</li>)}</ul></div>)}</div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter">
-            <div className="bg-white rounded-[24px] p-6 border border-outline-variant soft-card">
-              <h3 className="font-headline-md text-headline-md text-primary mb-4">Piece Letters</h3>
-              <div className="space-y-2">
-                {pieceLetters.map((p) => (
-                  <div key={p.piece} className="flex justify-between text-body-md border-b border-outline-variant/60 py-2">
-                    <span className="text-on-surface-variant">{p.piece}</span>
-                    <span className="font-label-bold text-primary">{p.letter}</span>
-                  </div>
-                ))}
-              </div>
+        </section>
+
+        <section id="what-to-bring" aria-labelledby="what-to-bring-heading" className="wrap">
+          <Behind piece="rook" at="right top" />
+          <div className="head left">
+            <h2 id="what-to-bring-heading">What to bring</h2>
+            <p className="text">The scholarship provides your chess gear. Packing it on tournament day is on you.</p>
+          </div>
+          <ul className="lines cols">{packingList.map((x) => <li key={x}>{x}</li>)}</ul>
+        </section>
+
+        <section id="notation" aria-labelledby="notation-heading" className="flood">
+          <Behind piece="queen" at="right top" />
+          <div className="wrap">
+            <div className="head left">
+              <h2 id="notation-heading">Notation basics</h2>
+              <p className="text">Every student is required to notate their own games. Here’s the quick version.</p>
             </div>
-            <div className="bg-white rounded-[24px] p-6 border border-outline-variant soft-card">
-              <h3 className="font-headline-md text-headline-md text-primary mb-4">Reading a Move</h3>
-              <div className="space-y-2">
-                {notationExamples.map((n) => (
-                  <div key={n.move} className="flex justify-between gap-4 text-body-md border-b border-outline-variant/60 py-2">
-                    <span className="font-label-bold text-primary font-mono">{n.move}</span>
-                    <span className="text-on-surface-variant text-right">{n.meaning}</span>
-                  </div>
-                ))}
-              </div>
+            <div className="halves">
+              <div><h3 className="mid">Piece letters</h3><dl className="moves">{pieceLetters.map((x) => <div key={x.piece}><dt>{x.piece}</dt><dd>{x.letter}</dd></div>)}</dl></div>
+              <div><h3 className="mid">Reading a move</h3><dl className="moves said">{notationExamples.map((x) => <div key={x.move}><dt>{x.move}</dt><dd>{x.meaning}</dd></div>)}</dl></div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-16 text-center">
-        <p className="text-on-surface-variant mb-6">Have a question this guide didn't cover?</p>
-        <Link
-          to="/get-involved#contact"
-          className="tactile-button focus-ring-invert bg-secondary-strong text-on-secondary px-8 py-4 rounded-2xl font-label-bold text-label-bold uppercase inline-block"
-        >
-          Contact Us
-        </Link>
-        <p className="mt-8 text-on-surface-variant">
-          Not a scholar yet?{' '}
-          <Link to="/scholars" className="text-secondary-strong font-medium underline underline-offset-4">
-            Apply for the chess scholarship
-          </Link>
-          .
-        </p>
-      </section>
+        <section className="wrap head end">
+          <Behind piece="bishop" at="left low" />
+          <h2>Have a question this guide didn’t cover?</h2>
+          <p className="row"><a className="btn" href={`mailto:${CONTACT_EMAIL}`}>Email us</a></p>
+          <p className="note">Not a student with us yet? <Link to="/scholars">Apply for the chess scholarship</Link>.</p>
+        </section>
+      </div>
     </div>
   );
 }

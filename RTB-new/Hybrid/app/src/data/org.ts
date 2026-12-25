@@ -26,3 +26,33 @@ export const IMPACT_REPORT_PDF = '/rule-the-board-25-26-impact-report.pdf';
 /** The two program documents, served from public/. Linked from the footer and under each Programs card. */
 export const SCHOLARSHIP_DOC_PDF = '/rule-the-board-scholarship.pdf';
 export const CYS_DOC_PDF = '/checkmate-your-summer.pdf';
+
+/**
+ * An email to us that already has questions in it. The site has no form
+ * backend, so applications go through email: a form that sends nowhere loses
+ * people's answers. If a real form is added, point the Apply buttons at it.
+ */
+function emailWith(subject: string, questions: string[]) {
+  const body = ['Fill in your answers and press send.', ...questions, ''].join('\r\n\r\n');
+  return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+export const STUDENT_APPLY_EMAIL = emailWith('Scholarship application', [
+  'Student full name:',
+  'Grade:',
+  'School:',
+  'Parent or guardian name:',
+  'Parent or guardian email:',
+  'Parent or guardian phone:',
+  'Why does the student want to join Rule the Board?',
+]);
+
+export const TRAINER_APPLY_EMAIL = emailWith('Trainer application', [
+  'Full name:',
+  'Grade, if you are in school:',
+  'Phone:',
+  'US Chess rating, or Chess.com / Lichess username:',
+  'When you are free each week:',
+  'Any teaching you have done:',
+  'Why do you want to coach with us?',
+]);
