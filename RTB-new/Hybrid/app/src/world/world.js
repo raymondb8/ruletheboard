@@ -93,7 +93,7 @@ export function createWorld(canvas, opts) {
   const paintBoard = (now) => {
     const { from, to, t } = colors;
     tiles.forEach((q, i) => {
-      const k = reduced ? 1 : smooth(clamp((now - t) / 0.9));
+      const k = reduced ? 1 : smooth(clamp((now - t) / 0.5));
       q.y = 0;
       M.identity();
       M.setPosition(q.x, -0.45 + q.y, q.z);
@@ -178,12 +178,29 @@ export function createWorld(canvas, opts) {
     room = null;
     if (reduced || instant) { me.position.copy(b); arrive(); return; }
     const n = Math.abs(a.z - b.z) / S;
-    hop = { a, b, t: time, d: 0.7 + Math.min(0.3, n * 0.08), h: 0.9 + Math.min(0.6, n * 0.2), landed: false };
+    hop = { a, b, t: time, d: 0.5 + Math.min(0.2, n * 0.05), h: 0.45 + Math.min(0.3, n * 0.1) };
+    // colour, things and camera set off with the pawn, so the picture never trails the words
+    arrive();
+    if (!running) settle();
     wake();
+  };
+  // The picture stops drawing once it is off screen. The menu and footer still wear its colour, so finish any change
+  // at once instead of leaving them on the old one (a fast scroll used to get stuck that way).
+  const settle = () => {
+    hop = null;
+    me.position.set(0, 0, zOf(RANKS[chapter]));
+    sky.copy(toSky);
+    fromSky.copy(toSky);
+    skyT = colors.t = -99;
+    boardDirty = first = true;
+    dirty = 3;
+    opts.onSky?.('#' + sky.getHexString());
   };
   const arrive = () => {
     const w = WORLDS[chapters[chapter].world];
-    colors = { from: colors.to, to: w, x: me.position.x, z: me.position.z, t: time };
+    // a second move halfway starts from the colours on screen, not from where the first was heading
+    const done = reduced ? 1 : smooth(clamp((time - colors.t) / 0.5)), mix = (a, b) => '#' + new THREE.Color(a).lerp(new THREE.Color(b), done).getHexString();
+    colors = { from: { a: mix(colors.from.a, colors.to.a), b: mix(colors.from.b, colors.to.b) }, to: w, x: me.position.x, z: me.position.z, t: time };
     setSky(w);
     stages.forEach((g, i) => { const on = i === chapter; if (on !== g.on) { g.on = on; g.t = time; } });
     boardDirty = true;
@@ -244,8 +261,8 @@ export function createWorld(canvas, opts) {
     /* hop */
     if (hop) {
       const t = (time - hop.t) / hop.d;
-      if (t < 1) { me.position.lerpVectors(hop.a, hop.b, smooth(t)); me.position.y = 4 * hop.h * t * (1 - t); }
-      else { me.position.copy(hop.b); if (!hop.landed) { hop.landed = true; arrive(); } hop = null; }
+      if (t < 1) { me.position.lerpVectors(hop.a, hop.b, smooth(t)); me.position.y = 4 * hop.h * t * (1 - t) + hop.a.y * (1 - t); }
+      else { me.position.copy(hop.b); hop = null; }
     } else {
       const j = time - joy;
       me.position.set(0, 0, zOf(RANKS[chapter]));
@@ -254,11 +271,11 @@ export function createWorld(canvas, opts) {
     const yaw = Math.atan2(cam.position.x - me.position.x, cam.position.z - me.position.z);
     me.rotation.y = yaw;
     /* colour */
-    if (time - colors.t < 1.2 || boardDirty) {
+    if (time - colors.t < 0.8 || boardDirty) {
       paintBoard(time);
       boardDirty = false;
     }
-    const k = reduced ? 1 : smooth(clamp((time - skyT) / 0.75));
+    const k = reduced ? 1 : smooth(clamp((time - skyT) / 0.45));
     if (k < 1 || dirty) {
       sky.copy(fromSky).lerp(toSky, k);
       s.fog.color.copy(sky);
@@ -268,7 +285,7 @@ export function createWorld(canvas, opts) {
       cityMat.color.lerp(colB.set(w.g), reduced ? 1 : 0.12);
       opts.onSky?.('#' + sky.getHexString());
     }
-    const ch = chapters[chapter], f = 1 - Math.exp(-dt * 3.2), ff = reduced || first ? 1 : f;
+    const ch = chapters[chapter], f = 1 - Math.exp(-dt * 6), ff = reduced || first ? 1 : f;
     s.fog.near = lerp(s.fog.near, ch.fog[0], ff);
     s.fog.far = lerp(s.fog.far, ch.fog[1], ff);
     s.environmentIntensity = lerp(s.environmentIntensity, ch.env ?? 0.24, ff);
@@ -277,18 +294,18 @@ export function createWorld(canvas, opts) {
 
     /* things on the squares */
     for (const g of stages) for (const it of g.items) {
-      const target = g.on && time - g.t > it.delay + 0.1 ? 1 : 0;
+      const target = g.on && time - g.t > it.delay + 0.12 ? 1 : 0;
       if (reduced) it.k = g.on ? 1 : 0;
-      else it.k = clamp(it.k + (target ? dt * 2.4 : -dt * 5));
+      else it.k = clamp(it.k + (target ? dt * 3.2 : -dt * 8));
       it.h.visible = it.k > 0.01 && !it.off;
       if (it.h.visible) { const e = Math.max(0.001, smooth(it.k)); it.h.scale.setScalar(e); it.h.position.y = it.lift * e; }
     }
     if (crowd) {
       const st = stages[crowd.userData.chapter], age = time - st.t;
-      crowd.visible = st.on || (!reduced && age < 0.5);
+      crowd.visible = st.on || (!reduced && age < 0.2);
       if (crowd.visible) {
         crowd.userData.list.forEach((p, i) => {
-          const d = Math.hypot(p.x, p.z), u = reduced ? 1 : st.on ? clamp((age - 0.05 - d * 0.05) / 0.5) : 1 - clamp(age / 0.3);
+          const d = Math.hypot(p.x, p.z), u = reduced ? 1 : st.on ? clamp((age - 0.12 - d * 0.025) / 0.4) : 1 - clamp(age / 0.16);
           const e = smooth(u);
           o3.position.set(p.x, 0, p.z);
           o3.scale.setScalar(Math.max(0.0001, p.k * e));
@@ -304,7 +321,7 @@ export function createWorld(canvas, opts) {
     const c = shot(), z0 = zOf(RANKS[chapter]);
     tp.set(c.pos[0], c.pos[1], z0 + c.pos[2] - frac * 1.6);
     tl.set(c.look[0], c.look[1], z0 + c.look[2]);
-    const cf = reduced || first ? 1 : 1 - Math.exp(-dt * 3.6);
+    const cf = reduced || first ? 1 : 1 - Math.exp(-dt * 6);
     camP.lerp(tp, cf);
     camL.lerp(tl, cf);
     fov = lerp(fov, c.fov, cf);
@@ -346,7 +363,7 @@ export function createWorld(canvas, opts) {
     scroll(f) { frac = clamp(f, -0.6, 0.6); if (reduced) dirty = 2; wake(); },
     pointer() {},
     tap(px, py) { const h = hit(px, py); if (h.me) { joy = time; onTap(); } wake(); return h; },
-    run(b) { running = b; if (b) wake(); else if (raf) { cancelAnimationFrame(raf); raf = 0; } },
+    run(b) { running = b; if (b) wake(); else { cancelAnimationFrame(raf); raf = 0; settle(); } },
     state: () => ({ chapter, quality, calls: r.info.render.calls, tris: r.info.render.triangles, time }),
     dispose() { running = false; cancelAnimationFrame(raf); r.dispose(); s.traverse((o) => { o.geometry?.dispose?.(); }); },
   };
