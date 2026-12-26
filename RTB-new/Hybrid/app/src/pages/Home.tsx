@@ -7,7 +7,11 @@ import students from '../assets/stats/students.webp';
 import games from '../assets/stats/games.webp';
 import PartnerMarquee from '../components/PartnerMarquee';
 import Behind from '../components/Behind';
+import Walk from '../components/Walk';
+import RollingWord from '../components/RollingWord';
 import { images } from '../assets/images';
+import thinking from '../assets/images/hero/thinking.webp';
+import playing from '../assets/images/hero/playing.webp';
 import { currentStats, scholarsServed } from '../data/stats';
 import { IMPACT_REPORT_PDF } from '../data/org';
 
@@ -49,8 +53,8 @@ const gets = [
 ];
 
 const roles = [
-  { who: 'Student', text: 'Grades K-12. You don’t need a rating, a club or any tournament experience, just time for a lesson every week.', to: '/scholars#apply', cta: 'Apply as a student' },
-  { who: 'Coach', text: 'Coach a student through a season. You don’t need a master title, just the game and a free hour each week.', to: '/trainers', cta: 'Apply as a coach' },
+  { who: 'Student', text: 'Grades K-12. You don’t need a rating, a club or any tournament experience, just time for a lesson every week.', to: '/scholars', cta: 'See the scholarship' },
+  { who: 'Coach', text: 'Coach a student through a season. You don’t need a master title, just the game and a free hour each week.', to: '/trainers', cta: 'See how coaching works' },
   { who: 'Donor', text: 'Donations pay for our coaching, our boards and the entry fees that get students into rated tournaments.', to: '/get-involved#donate', cta: 'Donate' },
 ];
 
@@ -63,7 +67,7 @@ const mission = [
 const loadBoard = async () => {
   const { chapters, shots, build, cityX } = await import('../world/home');
   const pick = (k: keyof typeof images) => images[k].srcSet.split(', ').find((s) => s.endsWith(' 1280w'))?.split(' ')[0] ?? images[k].src;
-  return { chapters: chapters(innerWidth / innerHeight < 0.95), shots, build, cityX, photos: { cys: pick('home-cys-preview'), founders: pick('about-founders') }, crowd: { chapter: 1, n: 100 } };
+  return { chapters: chapters(innerWidth / innerHeight < 0.95), shots, build, cityX, photos: { a: thinking, b: playing, cys: pick('home-cys-preview'), founders: pick('about-founders') }, crowd: { chapter: 1, n: 100 } };
 };
 
 export default function Home() {
@@ -97,14 +101,14 @@ export default function Home() {
 
         <section className="stop first" id="e2" data-stop>
           <div className="say">
-            <h1 className="huge">Free chess coaching for kids</h1>
+            <h1 className="huge rolls"><span>We teach </span><span>kids chess </span><span>and <RollingWord on={at === 0} /></span></h1>
             <div className="front">
               <p className="lead">
-                We’re a nonprofit in Atlanta. Students in grades K-12 from underserved communities get a year of coaching,
+                It’s free. We’re a nonprofit in Atlanta. Students in grades <span className="whitespace-nowrap">K-12</span> from underserved communities get a year of coaching,
                 paid tournament entries and a chess set to keep.
               </p>
               <p className="row">
-                <Link className="btn" to="/scholars#apply">Apply</Link>
+                <Link className="btn" to="/scholars">See the scholarship</Link>
                 <Link className="btn ghost" to="/get-involved#donate">Donate</Link>
               </p>
             </div>
@@ -128,7 +132,7 @@ export default function Home() {
             <h2 className="big">Checkmate Your Summer</h2>
             <div className="front">
               <p className="lead">
-                Hosted at Odyssey Atlanta, students learn and practice in a group environment accompanied by coaches and volunteers.
+                Our summer class at Odyssey Atlanta. Students learn and practice in groups with our coaches and volunteers.
               </p>
               <p className="row"><Link className="btn" to="/programs#programs">Learn more<span className="sr-only"> about Checkmate Your Summer</span></Link></p>
             </div>
@@ -136,6 +140,7 @@ export default function Home() {
         </section>
 
         <section className="stop" id="e6" data-stop>
+          <span id="scholarship" className="anchor" />
           <div className="say">
             <h2 className="big">Get a coach for a year.</h2>
             <div className="front">
@@ -143,7 +148,7 @@ export default function Home() {
               <ul className="gets">
                 {gets.map(([a, b]) => <li key={a}><b>{a}</b> {b}</li>)}
               </ul>
-              <p className="row"><Link className="btn" to="/scholars">See who can apply</Link></p>
+              <p className="row"><Link className="btn" to="/scholars">See who can join</Link></p>
             </div>
           </div>
         </section>
@@ -190,13 +195,13 @@ export default function Home() {
           <Behind piece="queen" at="right top" />
           <div className="wrap">
             <div className="head"><h2 id="what-we-do-heading">Mission, Vision, and Purpose</h2></div>
-            <div className="thirds">{mission.map(([t, d]) => <div key={t}><h3 className="mid">{t}</h3><p className="text">{d}</p></div>)}</div>
+            <Walk items={mission} />
           </div>
         </section>
 
         <section aria-labelledby="give-heading" className="call">
           <h2 id="give-heading">Make a difference</h2>
-          <p className="text">We operate through volunteers and your support. All funds and resources are directed to our students.</p>
+          <p className="text">We’re run by volunteers and paid for by donations. Everything we get goes to our students.</p>
           <p className="row"><Link className="btn ghost" to="/get-involved#donate">Donate</Link></p>
         </section>
       </div>

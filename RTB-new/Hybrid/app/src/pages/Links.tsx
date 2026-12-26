@@ -35,34 +35,14 @@ type LinkItem = {
 
 const WHITE = 'white-lift bg-white text-primary';
 
-/*
- * The form on /scholars doesn't send its answers anywhere yet, so Apply opens
- * an email to us with the same questions already in it.
- * TODO(RTB): once that form really submits, set this button's href to '/scholars'
- * and its note to 'Open to students in grades K-12'.
- */
-const APPLY_EMAIL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Scholarship application')}&body=${encodeURIComponent(
-  [
-    'Fill in your answers and press send.',
-    'Student full name:',
-    'Grade:',
-    'School:',
-    'Parent or guardian name:',
-    'Parent or guardian email:',
-    'Parent or guardian phone:',
-    'Why does the student want to join Rule the Board?',
-    '',
-  ].join('\r\n\r\n'),
-)}`;
-
 const links: LinkItem[] = [
   {
-    label: 'Apply for the scholarship',
-    note: 'Grades K-12. Opens an email to us',
-    icon: <Icon name="edit_document" className="text-[22px]" />,
+    label: 'See the scholarship',
+    note: 'Open to students in grades K-12',
+    icon: <Icon name="school" className="text-[22px]" />,
     look: 'coral-lift bg-secondary-strong text-white',
     well: 'bg-white text-secondary-strong',
-    href: APPLY_EMAIL,
+    href: '/scholars',
   },
   {
     label: 'Donate',

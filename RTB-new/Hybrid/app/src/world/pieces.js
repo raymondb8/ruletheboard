@@ -108,6 +108,56 @@ export function hero(mat) {
   return g;
 }
 
+// a picture that hasn't loaded is drawn black, so it stays hidden until it's here
+const once = (map, o) => { if (map.userData.here) { o.visible = false; map.userData.here.then(() => (o.visible = true)); } };
+
+/** Four squares of a chessboard as one thick block: photos in two of them, a knight in the third, and an empty one the pawn waits in. */
+export function block(mat, a, b) {
+  const q = 2.72, e = 0.15, D = 1.75, w = 2 * q + 3 * e, h = w / 2, g = new THREE.Group(), t = new THREE.Group();
+  const round = (P, x, y, s, r) => { P.moveTo(x + r, y); P.lineTo(x + s - r, y); P.absarc(x + s - r, y + r, r, -Math.PI / 2, 0, false); P.lineTo(x + s, y + s - r); P.absarc(x + s - r, y + s - r, r, 0, Math.PI / 2, false); P.lineTo(x + r, y + s); P.absarc(x + r, y + s - r, r, Math.PI / 2, Math.PI, false); P.lineTo(x, y + r); P.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false); return P; };
+  const at = (i) => -h + e + i * (q + e), face = round(new THREE.Shape(), -h, -h, w, 0.5);
+  for (const i of [0, 1]) for (const j of [0, 1]) face.holes.push(round(new THREE.Path(), at(i), at(j), q, 0.34));
+  // a little light of its own, so the insides stay coral in the shade and don't turn grey
+  const shell = mat('#F9827B', { roughness: 0.34, clearcoat: 0.8, emissive: '#E2383C', emissiveIntensity: 0.3 }), deep = mat('#DE4A4E', { roughness: 0.5, emissive: '#D92F35', emissiveIntensity: 0.3 });
+  const add = (geo, m, z) => { const o = new THREE.Mesh(geo, m); o.position.z = z; o.castShadow = o.receiveShadow = true; t.add(o); };
+  add(new THREE.ExtrudeGeometry(face, { depth: D, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.045, bevelSegments: 5, curveSegments: 20 }), shell, -D);
+  add(new THREE.ExtrudeGeometry(round(new THREE.Shape(), -h, -h, w, 0.5), { depth: 0.1, bevelEnabled: false, curveSegments: 20 }), deep, -D - 0.06);
+  for (const [i, j, map] of [[0, 1, a], [1, 0, b]]) {
+    const geo = new THREE.ShapeGeometry(round(new THREE.Shape(), 0, 0, q, 0.34), 20), uv = geo.attributes.uv;
+    for (let k = 0; k < uv.count; k++) uv.setXY(k, 0.03 + (uv.getX(k) / q) * 0.94, 0.03 + (uv.getY(k) / q) * 0.94);
+    const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, toneMapped: false, fog: false }));
+    o.position.set(at(i), at(j), -0.09);
+    once(map, o);
+    t.add(o);
+  }
+  const kn = piece('knight', mat('#FF8B84', { roughness: 0.36, emissive: '#E2383C', emissiveIntensity: 0.18 })), size = new THREE.Box3().setFromObject(kn), fy = 0.045;
+  kn.scale.setScalar(2.12 / (size.max.y - size.min.y));
+  kn.rotation.y = 0.55;
+  kn.position.set(at(0) + q / 2, at(0) + fy, -0.72);
+  // where the pawn stands until you scroll; the real pawn of the page follows this point
+  const seat = new THREE.Group();
+  seat.scale.setScalar(2 / 2.4);
+  seat.position.set(at(1) + q / 2, at(1) + fy, -0.6);
+  t.rotation.x = 0.1;
+  t.add(kn, seat);
+  g.add(t);
+  const ease = (x) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3.4), sy = seat.position.y, ky = kn.position.y;
+  /** s seconds after the page opened: it glides up, the two pieces drop in, and it drifts a little before it comes to rest */
+  const pose = (s) => {
+    const u = ease(s / 1.25), d = (x) => ease((s - x) / 0.6), calm = u * Math.max(0, Math.min(1, (REST - s) / 4));
+    t.position.y = h + 1 - (1 - u) * 3.4 + Math.sin(s * 1.15) * 0.07 * calm;
+    t.rotation.y = (1 - u) * 0.75 + Math.sin(s * 0.8) * 0.018 * calm;
+    t.scale.setScalar(0.72 + 0.28 * u);
+    seat.position.y = sy + (1 - d(0.7)) * 0.42;
+    seat.visible = s > 0.7;
+    kn.position.y = ky + (1 - d(0.85)) * 0.42;
+    kn.visible = s > 0.85;
+  };
+  pose(REST);
+  return { g, seat, pose, rest: REST };
+}
+const REST = 12;
+
 /** The king from the logo: coral cross, navy crown and body, blue collar, teal and coral foot, no face. Drawn once by tools/sprites.mjs for Our values. */
 const kingBody = [...neck(0.38, 0.36, 0.2, 1.0), ...arc(0.2, 1.06, 0.05, -90, 90, 6), [0.19, 1.12], [0.235, 1.2], [0.385, 1.66], ...arc(0.345, 1.69, 0.055, -10, 90, 8), [0, 1.775]];
 function cross(m) {
@@ -137,6 +187,7 @@ export function photo(tex, w, h, mat) {
   fr.position.y = h / 2 + b;
   const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
   p.position.set(0, h / 2 + b, 0.134);
+  once(tex, p);
   for (const x of [-0.32, 0.32]) { // posts run down into the square, so the frame can be lifted
     const l = box(0.2, 3, 0.14, mat('#ffffff'), 0.04, 2);
     l.position.set(x * w, -1.4, -0.02);
@@ -244,20 +295,18 @@ export function lessonBoard(mat) {
 export function skyline(mat) {
   const g = new THREE.Group(), solid = [];
   const put = (geo, m) => { const q = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(q.attributes)) if (k !== 'position' && k !== 'normal') q.deleteAttribute(k); solid.push(q.applyMatrix4(m)); };
-  const tower = (kind, x, z, w, h) => {
-    const T = new THREE.Matrix4().makeTranslation(x, 0, z).scale(new THREE.Vector3(w, w, w)), t = piece(kind, mat, mat, 40), k = h / w;
+  const tower = (kind, x, z, w) => {
+    const T = new THREE.Matrix4().makeTranslation(x, 0, z).scale(new THREE.Vector3(w, w, w)), t = piece(kind, mat, mat, 40);
     t.updateMatrixWorld(true);
-    // stretch only the neck, so the head keeps its shape
-    const lift = { rook: 1.02, queen: 1.28, bishop: 1.18 }[kind], up = (y) => (y <= 0.4 ? y : y < lift ? 0.4 + (y - 0.4) * (1 + k / (lift - 0.4)) : y + k);
-    t.traverse((o) => { if (!o.isMesh) return; const q = o.geometry.clone().applyMatrix4(o.matrixWorld), a = q.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, up(a.getY(i))); put(q, T); });
+    t.traverse((o) => { if (o.isMesh) put(o.geometry.clone().applyMatrix4(o.matrixWorld), T); });
   };
-  tower('rook', -9.4, 0, 1.5, 1.2);
-  tower('bishop', -5.6, -1.4, 1.5, 2.2);
-  tower('queen', -2.1, 0, 1.6, 2.7);
-  tower('rook', 1.9, -0.8, 1.7, 1.7);
-  tower('bishop', 5.4, 0, 1.4, 1.5);
-  tower('queen', 9, -1, 1.6, 2.2);
-  tower('rook', 13, 0, 1.5, 1);
+  tower('rook', -9.4, 0, 1.5);
+  tower('bishop', -5.6, -1.4, 1.5);
+  tower('queen', -2.1, 0, 1.6);
+  tower('rook', 1.9, -0.8, 1.7);
+  tower('bishop', 5.4, 0, 1.4);
+  tower('queen', 9, -1, 1.6);
+  tower('rook', 13, 0, 1.5);
   const walls = new THREE.Mesh(mergeGeometries(solid), mat);
   walls.receiveShadow = true;
   g.add(walls);

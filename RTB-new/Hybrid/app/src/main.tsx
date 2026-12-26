@@ -5,6 +5,11 @@ import './index.css'
 import './world.css'
 import App from './App.tsx'
 
+// Pictures further down wait until the first screen has everything it needs (world.css, `.later`).
+const later = () => document.documentElement.classList.add('later')
+if (document.readyState === 'complete') later()
+else addEventListener('load', later, { once: true })
+
 const container = document.getElementById('root')!
 const app = (
   <StrictMode>

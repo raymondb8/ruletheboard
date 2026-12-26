@@ -33,13 +33,13 @@ export default function About() {
           onClose={() => setShowReport(null)}
         />
       )}
-      <PageTop world="green" behind="rook" title="About Rule the Board">
+      <PageTop world="green" behind="team" title="About Rule the Board">
         <span id="our-story" className="anchor" />
-        <p className="lead">We spent a summer teaching chess to Odyssey students and were blown away by how fast they picked it up. Our only regret was that the class ended. Rule the Board is what we built so the students who wanted to keep playing could actually keep playing, with real coaching and real tournaments behind them.</p>
+        <p className="lead">We spent a summer teaching chess to Odyssey students and were blown away by how fast they picked it up. Our only regret was that the class ended. We started Rule the Board so the students who wanted to keep playing could, with a coach and tournaments to play in.</p>
         <p className="row"><Link className="btn" to="/programs">See our programs</Link></p>
       </PageTop>
       <div className="page t-green">
-        <section aria-label="Who can join" className="wrap duo">
+        <section id="who-can-join" aria-label="Who can join" className="wrap duo">
           <div>
             <h2>Grades K-12 Eligible</h2>
             <p className="text">Open to students in kindergarten through 12th grade.</p>
@@ -104,14 +104,14 @@ const portraits = import.meta.glob<string>('../assets/team/*.webp', { eager: tru
 const KING = {
   piece: 'King',
   value: 'Rule the Board',
-  description: 'The name and the mission. Everything else on this board builds on it.',
+  description: 'That’s us. The other five pieces are our values.',
 };
 
 const VALUES = [
   {
     piece: 'Queen',
     value: 'Excellence',
-    description: 'The standard we hold ourselves to in every classroom, tournament, and decision.',
+    description: 'Doing our best work in every classroom and at every tournament.',
   },
   {
     piece: 'Knight',

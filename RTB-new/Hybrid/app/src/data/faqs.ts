@@ -20,10 +20,10 @@ export const faqs: Faq[] = [
   },
   {
     q: 'Do I need a US Chess membership?',
-    a: 'For "Rated" sections, a USCF membership is generally required. For "Beginner" or "Unrated" sections, no membership is needed. Membership requirements are noted on each event’s details page.',
+    a: 'For "Rated" sections, a US Chess membership is generally required. For "Beginner" or "Unrated" sections, no membership is needed. Membership requirements are noted on each event’s details page.',
   },
   {
     q: 'Can parents stay in the playing room?',
-    a: 'To maintain focus and integrity, parents and coaches are usually asked to wait in a designated area once rounds begin. You’re always welcome to help your child set up their board before the round starts.',
+    a: 'Parents and coaches usually wait in another area once the round starts, so the players can focus. You’re always welcome to help your child set up their board before the round starts.',
   },
 ];

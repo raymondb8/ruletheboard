@@ -106,7 +106,7 @@ function programSchemas() {
       '@id': `${programsUrl}#scholarship`,
       name: 'Rule the Board Scholarship',
       description:
-        'A one-year chess scholarship for Odyssey scholars in grades K-12 who want to keep going with chess: weekly lessons with optional office hours, up to three paid tournament entries, a one-year USCF membership, and a professional chess set of their own.',
+        'A one-year chess scholarship for Odyssey scholars in grades K-12 who want to keep going with chess: weekly lessons with optional office hours, up to three paid tournament entries, a one-year US Chess membership, and a professional chess set of their own.',
       url: absoluteUrl('/scholars'),
       provider: { '@id': ORG_ID },
       programType: 'Chess scholarship',

@@ -22,14 +22,14 @@ const pastTournament = {
   location: 'Emory University, Atlanta',
   entry: 'Covered by scholarship',
   recap:
-    'Our students played a serious field here. One beat a 1000-rated USCF player, and another got an unofficial game against the highest-rated player in the state.',
+    'The competition here was strong. One beat a 1000-rated US Chess player, and another got an unofficial game against the highest-rated player in the state.',
 };
 
 export default function Programs() {
   return (
     <>
-      <PageTop world="teal" behind="bishop" title="Chess programs for grades K-12">
-        <p className="lead">Our year-long Rule the Board scholarship is awarded to highly committed, aspiring chess students, and our Checkmate Your Summer class is intended for students eager to get their feet wet, participate in workshops, group lessons, and more. Checkmate Your Summer is hosted at Odyssey Atlanta.</p>
+      <PageTop world="teal" behind="lesson" title="Chess programs for grades K-12">
+        <p className="lead">Rule the Board is our year-long scholarship, for students who are serious about chess. Checkmate Your Summer is our summer class at Odyssey Atlanta, for students who want to try it.</p>
         <p className="row"><a className="btn" href="#programs">See both programs</a></p>
       </PageTop>
       <div className="page t-teal">
@@ -41,7 +41,7 @@ export default function Programs() {
             <ul className="lines">
               {['Weekly lessons plus optional office hours', 'Up to 3 paid tournament entries', '1-year US Chess membership', 'Professional chess set and Chess.com Diamond'].map((x) => <li key={x}>{x}</li>)}
             </ul>
-            <p className="row"><Link to="/scholars" className="btn">Apply for the scholarship</Link></p>
+            <p className="row"><Link to="/scholars" className="btn">See the scholarship</Link></p>
             <p className="note"><a href={SCHOLARSHIP_DOC_PDF} target="_blank" rel="noopener noreferrer">Read the scholarship document<span className="sr-only"> (PDF, opens in a new tab)</span></a></p>
           </div>
           <div>
@@ -62,7 +62,7 @@ export default function Programs() {
             <div>
               <h2 id="strategy-heading">Why chess?</h2>
               <p className="text">Chess makes you sit with a hard position and actually think instead of guessing. You lose, you work out why, and you set the pieces back up. Our coaches spend as much time on how a student approaches a problem as on the moves themselves.</p>
-              <p className="text">It also travels. The patience it takes to calculate four moves ahead is the same patience a student needs on a long homework problem, and the students notice that before we point it out.</p>
+              <p className="text">It helps outside of chess too. Thinking four moves ahead takes the same patience as a long homework problem.</p>
               <dl className="figs">
                 {/* the hours go up weekly, so the prerendered page can be a week behind the visitor's clock */}
                 <div><dt suppressHydrationWarning>{formatCount(live.lessonHours)}</dt><dd>Lesson hours delivered to students this year.</dd></div>
@@ -91,8 +91,8 @@ export default function Programs() {
 
         <section className="call">
           <h2>Ready to compete?</h2>
-          <p className="text">The scholarship covers your tournament entries, your coaching, and your equipment. Applications are open for the next class of students.</p>
-          <p className="row"><Link to="/scholars" className="btn ghost">Apply for the scholarship</Link><Link to="/tournament-guide" className="btn line">Read the tournament guide</Link></p>
+          <p className="text">The scholarship covers your tournament entries, your coaching, and your equipment.</p>
+          <p className="row"><Link to="/scholars" className="btn ghost">See the scholarship</Link><Link to="/tournament-guide" className="btn line">Read the tournament guide</Link></p>
         </section>
 
         <section id="faq" aria-labelledby="faq-heading" className="wrap narrow">

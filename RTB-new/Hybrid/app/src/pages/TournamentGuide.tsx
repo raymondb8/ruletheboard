@@ -6,7 +6,7 @@ import { CONTACT_EMAIL } from '../data/org';
 const format = [
   {
     title: 'Arrival & Roster Check',
-    body: "Look for the advance roster on a wall or online when you arrive to make sure your name, rating, and USCF information are correct. You don't need a formal check-in if you pre-registered. See the director right away if you notice an error.",
+    body: "Look for the advance roster on a wall or online when you arrive to make sure your name, rating, and US Chess information are correct. You don't need a formal check-in if you pre-registered. See the director right away if you notice an error.",
   },
   {
     title: 'Finding Your Pairing',
@@ -92,7 +92,7 @@ const notationExamples = [
 export default function TournamentGuide() {
   return (
     <div className="relative">
-      <PageTop world="orange" behind="bishop" title="A guide to your first chess tournament">
+      <PageTop world="orange" behind="clock" title="A guide to your first chess tournament">
         <p className="lead">Tournaments are exciting, but they can be overwhelming the first time. Here’s everything Rule the Board students need to know before the clock starts.</p>
         <nav aria-label="On this page" className="row jump">
           <a href="#format">Format</a><a href="#etiquette">Etiquette</a><a href="#what-to-bring">What to bring</a><a href="#notation">Notation</a>
@@ -146,7 +146,7 @@ export default function TournamentGuide() {
           <Behind piece="bishop" at="left low" />
           <h2>Have a question this guide didn’t cover?</h2>
           <p className="row"><a className="btn" href={`mailto:${CONTACT_EMAIL}`}>Email us</a></p>
-          <p className="note">Not a student with us yet? <Link to="/scholars">Apply for the chess scholarship</Link>.</p>
+          <p className="note">Not a student with us yet? <Link to="/scholars">See the chess scholarship</Link>.</p>
         </section>
       </div>
     </div>

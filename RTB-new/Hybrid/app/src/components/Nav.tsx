@@ -5,13 +5,13 @@ import glow from '../assets/links/rtb-logo-glow.svg';
 import { travel } from './PageChange';
 import { CONTACT_EMAIL } from '../data/org';
 
-// The first site's names, order and drop-downs. Sponsoring and Community are left out: those sections came off the donate page.
+// The pages keep the first site's names and order. The drop-downs name the sections that are on each page now, top to bottom.
 const all: { to: string; label: string; sections: [string, string][] }[] = [
-  { to: '/', label: 'Home', sections: [['/#impact', 'Our Impact'], ['/#what-we-do', 'Mission & Vision'], ['/#programs', 'Programs'], ['/#get-involved', 'Get Involved']] },
-  { to: '/about', label: 'About Us', sections: [['/about#our-story', 'Our Story'], ['/about#our-team', 'Our Team'], ['/about#our-values', 'Our Values'], ['/about#impact-report', 'Impact Report']] },
-  { to: '/get-involved', label: 'Get Involved', sections: [['/get-involved#donate', 'Donate'], ['/scholars#apply', 'Apply'], ['/trainers', 'Apply as a Trainer'], ['#contact', 'Contact']] },
-  { to: '/programs', label: 'Programs', sections: [['/programs#programs', 'Our Programs'], ['/programs#strategy', 'Why Chess?'], ['/programs#events', 'Tournaments & Events'], ['/programs#faq', 'Tournament FAQ'], ['/tournament-guide', 'Tournament Guide']] },
-  { to: '/scholars', label: 'Scholars', sections: [['/scholars#eligibility', 'Who Can Apply'], ['/scholars#apply', 'Apply']] },
+  { to: '/', label: 'Home', sections: [['/#impact', 'Our Impact'], ['/#programs', 'Checkmate Your Summer'], ['/#scholarship', 'The Scholarship'], ['/#get-involved', 'Join Us'], ['/#what-we-do', 'Mission, Vision, Purpose']] },
+  { to: '/about', label: 'About Us', sections: [['/about#our-story', 'Our Story'], ['/about#who-can-join', 'Who Can Join'], ['/about#our-team', 'Our Team'], ['/about#our-values', 'Our Values'], ['/about#impact-report', 'Impact Report']] },
+  { to: '/get-involved', label: 'Get Involved', sections: [['/get-involved#donate', 'Donate'], ['/trainers', 'Coach with Us'], ['#contact', 'Contact']] },
+  { to: '/programs', label: 'Programs', sections: [['/programs#programs', 'Our Programs'], ['/programs#strategy', 'Why Chess?'], ['/programs#events', 'Tournaments & Events'], ['/programs#faq', 'First Tournament?'], ['/tournament-guide', 'Tournament Guide']] },
+  { to: '/scholars', label: 'Scholars', sections: [['/scholars#eligibility', 'Who Can Join'], ['/scholars#what-you-get', 'What You Get'], ['/scholars#questions', 'Questions']] },
 ];
 /** Two pages have no word of their own in the bar; the pawn stands on the one they hang under. */
 const under: Record<string, string> = { '/trainers': '/get-involved', '/tournament-guide': '/programs' };
@@ -72,12 +72,12 @@ export default function Nav() {
   const btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null);
 
   useEffect(() => { setOpen(false); setOver(null); setDrop(null); }, [pathname, hash]);
-  // scrolling or Escape puts an open drop-down away
+  // your own scrolling or Escape puts an open drop-down away; the page gliding to a full scene doesn't
   useEffect(() => {
     if (!drop) return;
     const shut = () => setDrop(null), key = (e: KeyboardEvent) => { if (e.key === 'Escape') shut(); };
-    addEventListener('scroll', shut, { passive: true }); addEventListener('keydown', key);
-    return () => { removeEventListener('scroll', shut); removeEventListener('keydown', key); };
+    addEventListener('wheel', shut, { passive: true }); addEventListener('touchmove', shut, { passive: true }); addEventListener('keydown', key);
+    return () => { removeEventListener('wheel', shut); removeEventListener('touchmove', shut); removeEventListener('keydown', key); };
   }, [drop]);
   // the pawn and its round spot stand on the page you are on, and only move when the page changes or you drag them
   useEffect(() => {
@@ -156,7 +156,7 @@ export default function Nav() {
           </ul>
           <span className="guard" aria-hidden="true" />
           <div className="more">
-            <Link to="/scholars#apply" onClick={() => here === '/scholars' && setOpen(false)}>Apply</Link>
+            <Link to="/trainers" onClick={() => here === '/trainers' && setOpen(false)}>Coach with Us</Link>
             <Link to="/tournament-guide" onClick={() => here === '/tournament-guide' && setOpen(false)}>Tournament Guide</Link>
             <a href={`mailto:${CONTACT_EMAIL}`}>Contact</a>
           </div>

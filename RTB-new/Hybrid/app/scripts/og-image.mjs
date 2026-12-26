@@ -46,7 +46,7 @@ const cards = [
   { file: "og-image.jpg", photo: "home-hero-1600.webp", lines: ["Chess coaching, tournaments, and", "equipment for students in grades 3-8."] },
   { file: "og-about.jpg", photo: "about-founders-1600.webp", lines: ["Meet the students who started a", "chess scholarship in Atlanta."] },
   { file: "og-programs.jpg", photo: "programs-academy-interior-1600.webp", lines: ["Two chess programs for grades 3-8:", "a summer class and a full scholarship."] },
-  { file: "og-scholars.jpg", photo: "home-scholarship-preview-1600.webp", lines: ["Apply for a year of chess coaching,", "tournaments, and a set of your own."] },
+  { file: "og-scholars.jpg", photo: "home-scholarship-preview-1600.webp", lines: ["A year of chess coaching,", "tournaments, and a set of your own."] },
   { file: "og-trainers.jpg", photo: "home-cys-preview-1600.webp", lines: ["Coach a scholar through a season.", "No title needed, just an hour a week."] },
   { file: "og-get-involved.jpg", photo: "about-community-1600.webp", lines: ["Donate to a season of chess", "for students in Atlanta."] },
   { file: "og-tournament-guide.jpg", photo: "programs-emory-grand-prix-1600.webp", lines: ["Your first chess tournament:", "pairings, clocks, etiquette, notation."] },

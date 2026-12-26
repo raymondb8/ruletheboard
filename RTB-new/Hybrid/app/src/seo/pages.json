@@ -28,14 +28,14 @@
     },
     {
       "path": "/scholars",
-      "title": "Apply for Free Chess Coaching",
+      "title": "A Year of Free Chess Coaching",
       "description": "One year of chess coaching, paid tournament entries, and your own equipment. Open to students in grades K-12 who want to take chess seriously.",
       "breadcrumb": "Students",
       "image": "/og-scholars.jpg"
     },
     {
       "path": "/trainers",
-      "title": "Apply to be a Chess Trainer",
+      "title": "Coach a Student in Chess",
       "description": "Coach a Rule the Board student through a season in Atlanta. You do not need a master title, just the game and a free hour each week.",
       "breadcrumb": "Trainers",
       "image": "/og-trainers.jpg"
@@ -59,14 +59,14 @@
     {
       "path": "/privacy",
       "title": "Privacy Policy",
-      "description": "How Rule the Board handles the information you share with us through this site, including the scholarship, trainer, and contact forms.",
+      "description": "How Rule the Board handles the information you share with us through this site, by email, and when you donate.",
       "breadcrumb": "Privacy Policy",
       "noindex": true
     },
     {
       "path": "/links",
       "title": "Our Links",
-      "description": "Apply for the chess scholarship, donate, read our tournament guide, or find Rule the Board on Instagram. All of our links are on this page.",
+      "description": "See the chess scholarship, donate, read our tournament guide, or find Rule the Board on Instagram. All of our links are on this page.",
       "breadcrumb": "Links",
       "noindex": true
     },

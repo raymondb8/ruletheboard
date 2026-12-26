@@ -204,6 +204,20 @@ function chunkPreloads(routePath) {
   return files.map((f) => `\n    <link rel="modulepreload" crossorigin href="/${f}" />`).join('');
 }
 
+/*
+ * The 3D board is a separate chunk that the page asks for only once the main
+ * bundle has run, and the two photos in the homepage's block only once that
+ * chunk has run: three round trips in a row. Listing them here starts all of
+ * them with the first byte of HTML. The words don't wait for any of it.
+ */
+function boardPreloads(rendered) {
+  if (!rendered.includes('world-canvas')) return '';
+  const home = rendered.includes('class="world home"');
+  const file = (k) => { if (!manifest[k]) throw new Error(`${k} is not in the build, so its preload in prerender.mjs is out of date.`); return manifest[k].file; };
+  return ['src/world/world.js', home ? 'src/world/home.ts' : 'src/world/inner.ts'].map((k) => `\n    <link rel="modulepreload" crossorigin href="/${file(k)}" />`).join('')
+    + (home ? ['thinking', 'playing'].map((n) => `\n    <link rel="preload" as="image" fetchpriority="low" crossorigin href="/${file(`src/assets/images/hero/${n}.webp`)}" />`).join('') : '');
+}
+
 const written = [];
 
 for (const page of pages) {
@@ -219,11 +233,16 @@ for (const page of pages) {
   }
   const { body, headExtra } = splitPreloads(rendered);
 
-  const html = await beasties.process(
+  const inlined = await beasties.process(
     shell
-      .replace(SEO_REGION, seoBlock(page, headExtra + chunkPreloads(page.path)))
+      .replace(SEO_REGION, seoBlock(page, headExtra + chunkPreloads(page.path) + boardPreloads(rendered)))
       .replace(ROOT_EMPTY, `<div id="root">${body}</div>`),
   );
+
+  // Beasties makes the full stylesheet a "print" one, which browsers fetch last. The board waits for it, so ask for it early.
+  const sheet = inlined.match(/<link rel="stylesheet" crossorigin href="([^"]+)" media="print"[^>]*>/);
+  if (!sheet) throw new Error(`${page.path} has no late stylesheet to preload. Beasties may write it differently now.`);
+  const html = inlined.replace(/(\s*)<link rel="preload"/, `$1<link rel="preload" as="style" crossorigin href="${sheet[1]}">$&`);
 
   // The 404 entry becomes dist/404.html rather than a route directory: with no
   // catch-all rewrite in front of it, the host serves that file with a real 404

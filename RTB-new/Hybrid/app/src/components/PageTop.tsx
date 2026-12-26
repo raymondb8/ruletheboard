@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import useBoard from '../world/useBoard';
+import type { Scene } from '../world/inner';
 
-export default function PageTop({ world, behind, title, children }: { world: 'coral' | 'teal' | 'orange' | 'blue' | 'green' | 'gold'; behind: 'king' | 'queen' | 'knight' | 'rook' | 'bishop'; title: string; children?: ReactNode }) {
+export default function PageTop({ world, behind, title, children }: { world: 'coral' | 'teal' | 'orange' | 'blue' | 'green' | 'gold'; behind: Scene; title: string; children?: ReactNode }) {
   const { root, canvas } = useBoard(async () => (await import('../world/inner')).inner(world, behind));
   return (
     <div className={`world inner w-${world}`} ref={root} key={world + behind}>
